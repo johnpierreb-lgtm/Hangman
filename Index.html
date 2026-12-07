@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Mystery Teammate | La Valeta</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  color: white;
+  text-align: center;
+  background: linear-gradient(145deg, #102b35, #174b43, #09252d);
+  padding: 25px 15px;
+}
+
+.container {
+  max-width: 650px;
+  margin: auto;
+  padding: 28px 20px;
+  background: rgba(255,255,255,.09);
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 22px;
+  box-shadow: 0 10px 35px #0005;
+}
+
+h1 { color: #ffd879; font-size: 30px; }
+.subtitle { color: #e7e7e7; }
+
+input {
+  width: 100%;
+  max-width: 350px;
+  padding: 13px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 16px;
+  margin: 10px 0;
+}
+
+button {
+  border: 0;
+  border-radius: 9px;
+  padding: 12px 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: .2s;
+}
+
+button:hover:not(:disabled) { transform: scale(1.06); }
+
+.primary {
+  background: #ffd879;
+  color: #183b36;
+  font-size: 16px;
+}
+
+#testBanner {
+  display: none;
+  background: #ffd879;
+  color: #183b36;
+  padding: 10px;
+  border-radius: 10px;
+  font-weight: bold;
+  margin-bottom: 15px;
+}
+
+#game { display: none; }
+
+.clues {
+  background: rgba(0,0,0,.2);
+  border-radius: 14px;
+  padding: 15px;
+  margin: 20px 0;
+  text-align: left;
+}
+
+.clues p { margin: 9px 0; }
+
+.word {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 25px 0;
+}
+
+.letter-box {
+  width: 36px;
+  height: 45px;
+  border-bottom: 3px solid #ffd879;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 23px;
+  font-weight: bold;
+}
+
+.letter-space {
+  width: 18px;
+  border-bottom: none;
+}
+
+#hangman {
+  width: 180px;
+  height: 190px;
+  margin: 10px auto;
+}
+
+#hangman line, #hangman circle {
+  stroke: #ffd879;
+  stroke-width: 4;
+  fill: none;
+  stroke-linecap: round;
+}
+
+.keyboard {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin: 20px auto;
+  max-width: 480px;
+}
+
+.keyboard button {
+  width: 38px;
+  height: 40px;
+  padding: 0;
+  background: #f4f0df;
+  color: #183b36;
+  font-size: 15px;
+}
+
+.keyboard button:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+#message {
+  min-height: 55px;
+  font-size: 18px;
+  font-weight: bold;
+  color: #ffd879;
+  margin: 15px 0;
+}
+
+.secondary {
+  background: white;
+  color: #183b36;
+  margin: 5px;
+}
+
+.test-btn {
+  background: #ff5252;
+  color: white;
+  margin: 5px;
+}
+
+.footer {
+  margin-top: 25px;
+  font-size: 13px;
+  color: #ddd;
+}
+
+a { color: #ffd879; }
+
+@media(max-width:400px) {
+  h1 { font-size: 24px; }
+  .letter-box { width: 27px; }
+  .keyboard { gap: 5px; }
+  .keyboard button { width: 32px; height: 36px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div id="testBanner">🧪 MODO TEST ACTIVADO - Solo para pruebas<br><span id="testAnswer"></span></div>
+
+  <div style="font-size:45px">🕵️‍♂️🎄</div>
+
+  <h1>THE MYSTERY TEAMMATE</h1>
+  <p class="subtitle">Can you discover who your teammate is?</p>
+
+  <div id="welcome">
+    <p>¡Bienvenido a la misión secreta!</p>
+    <p>Ingresa tu nombre para comenzar:</p>
+
+    <input id="playerName" placeholder="Tu nombre como aparece en Teams">
+    <br>
+    <button class="primary" onclick="startGame()">START GAME 🎮</button>
+  </div>
+
+  <div id="game">
+
+    <p>Agente: <strong id="player"></strong></p>
+
+    <div class="clues">
+      <strong>🔎 MYSTERY CLUES</strong>
+      <div id="cluesList"></div>
+    </div>
+
+    <svg id="hangman" viewBox="0 0 180 190">
+      <line x1="20" y1="175" x2="150" y2="175"/>
+      <line x1="55" y1="175" x2="55" y2="15"/>
+      <line x1="55" y1="15" x2="125" y2="15"/>
+      <line x1="125" y1="15" x2="125" y2="38"/>
+
+      <circle class="part" cx="125" cy="55" r="17" opacity="0"/>
+      <line class="part" x1="125" y1="72" x2="125" y2="120" opacity="0"/>
+      <line class="part" x1="125" y1="85" x2="100" y2="105" opacity="0"/>
+      <line class="part" x1="125" y1="85" x2="150" y2="105" opacity="0"/>
+      <line class="part" x1="125" y1="120" x2="103" y2="150" opacity="0"/>
+      <line class="part" x1="125" y1="120" x2="147" y2="150" opacity="0"/>
+    </svg>
+
+    <p>Guess the mystery name!</p>
+
+    <div class="word" id="word"></div>
+
+    <p>❌ Mistakes: <strong id="mistakes">0</strong> / 6</p>
+
+    <div class="keyboard" id="keyboard"></div>
+
+    <div id="message">¡Buena suerte, agente!</div>
+
+    <button class="secondary" onclick="location.reload()">
+      🔄 Play Again
+    </button>
+    <button class="test-btn" id="revealBtn" style="display:none;" onclick="revealAnswer()">
+      👀 Ver Respuesta (TEST)
+    </button>
+
+  </div>
+
+  <div class="footer">
+    ❤️ La Valeta Advent Calendar 2026
+    <br><br>
+    <a href="https://johnpierreb-lgtm.github.io/lavaleta-advent-calendar1/">
+      Back to Advent Calendar 🎄
+    </a>
+  </div>
+
+</div>
+
+<script>
+
+// ======================================
+// CONFIGURACIÓN DEL JUEGO
+// ======================================
+
+// NOMBRE DEL MYSTERY TEAMMATE
+const ANSWER = "ROBERT CAYCHO";
+
+// 👇 AQUÍ AÑADES / CAMBIAS LAS PISTAS - Solo cambia el texto entre comillas
+const CLUES = [
+  "🎯 Pista 1: Siempre está dispuesto a ayudar al equipo.",
+  "🤝 Pista 2: Es una persona que demuestra Team Work.",
+  "⭐ Pista 3: Su presencia hace la diferencia en el equipo.",
+  // "💡 Pista 4: Añade aquí tu pista 4 si quieres",
+  // "🎄 Pista 5: Añade aquí tu pista 5 si quieres",
+];
+
+// ======================================
+// MODO TEST - Se activa con ?test=1 en el link
+// Ejemplo: tu-pagina.html?test=1
+// ======================================
+const params = new URLSearchParams(window.location.search);
+const TEST_MODE = params.get("test") === "1";
+
+if (TEST_MODE) {
+  document.getElementById("testBanner").style.display = "block";
+  document.getElementById("testAnswer").textContent = "Respuesta: " + ANSWER + " | Letras: " + ANSWER.replace(/ /g, "").length;
+  document.getElementById("revealBtn").style.display = "inline-block";
+  console.log("MODO TEST - Respuesta:", ANSWER);
+}
+
+function revealAnswer() {
+  // En modo test, revela todas las letras
+  [...ANSWER].forEach(l => { if (l !== " " && !guessed.includes(l)) guessed.push(l); });
+  updateWord();
+}
+
+let guessed = [];
+let mistakes = 0;
+let finished = false;
+
+function renderClues() {
+  const list = document.getElementById("cluesList");
+  list.innerHTML = CLUES.map(c => `<p>${c}</p>`).join("");
+}
+
+function startGame() {
+  const name = document.getElementById("playerName").value.trim();
+
+  if (!name) {
+    alert("¡Agente! Primero debes ingresar tu nombre.");
+    return;
+  }
+
+  document.getElementById("player").textContent = name;
+  document.getElementById("welcome").style.display = "none";
+  document.getElementById("game").style.display = "block";
+
+  renderClues();
+  createKeyboard();
+  updateWord();
+}
+
+function createKeyboard() {
+  const keyboard = document.getElementById("keyboard");
+  keyboard.innerHTML = "";
+
+  "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("").forEach(letter => {
+    const button = document.createElement("button");
+    button.textContent = letter;
+    button.id = "key-" + letter;
+    button.onclick = () => guessLetter(letter);
+    keyboard.appendChild(button);
+  });
+}
+
+function updateWord() {
+  const wordContainer = document.getElementById("word");
+  wordContainer.innerHTML = "";
+
+  [...ANSWER].forEach(letter => {
+    const box = document.createElement("div");
+    if (letter === " ") {
+      box.className = "letter-box letter-space";
+      box.textContent = "";
+    } else {
+      box.className = "letter-box";
+      box.textContent = guessed.includes(letter) ? letter : "";
+    }
+    wordContainer.appendChild(box);
+  });
+
+  // Ganar: todas las letras sin contar el espacio
+  const lettersToGuess = [...ANSWER].filter(l => l !== " ");
+  if (lettersToGuess.every(letter => guessed.includes(letter))) {
+    finishGame(true);
+  }
+}
+
+function guessLetter(letter) {
+  if (finished || guessed.includes(letter)) return;
+
+  guessed.push(letter);
+
+  const button = document.getElementById("key-" + letter);
+  button.disabled = true;
+
+  if (!ANSWER.includes(letter)) {
+    mistakes++;
+    document.getElementById("mistakes").textContent = mistakes;
+
+    const parts = document.querySelectorAll(".part");
+    parts[mistakes - 1].setAttribute("opacity", "1");
+  }
+
+  updateWord();
+
+  if (mistakes >= 6 && !finished) {
+    finishGame(false);
+  }
+}
+
+function finishGame(won) {
+  finished = true;
+
+  const message = document.getElementById("message");
+
+  if (won) {
+    message.innerHTML =
+      "🎉 ¡MISSION COMPLETED! 🎉<br>" +
+      "¡Excelente trabajo, agente! Has descubierto al Mystery Teammate: " + ANSWER;
+  } else {
+    message.innerHTML =
+      "😱 ¡MISSION FAILED!<br>" +
+      "El Mystery Teammate era: " + ANSWER;
+  }
+
+  document.querySelectorAll(".keyboard button").forEach(button => {
+    button.disabled = true;
+  });
+}
+
+document.addEventListener("keydown", event => {
+  const letter = event.key.toUpperCase();
+
+  if (/^[A-ZÑ]$/.test(letter) && document.getElementById("game").style.display === "block") {
+    const button = document.getElementById("key-" + letter);
+    if (button && !button.disabled) guessLetter(letter);
+  }
+});
+
+</script>
+
+</body>
+</html>
