@@ -17,6 +17,7 @@ button:hover:not(:disabled) { transform: scale(1.06); }
 .finish-btn { background: #2ecc71; color: #fff; font-size: 18px; padding: 16px; width: 100%; max-width: 420px; margin-top: 12px; }
 .confirm-btn { background: #ffd879; color: #183b36; font-size: 17px; padding: 14px 20px; width: 100%; max-width: 420px; margin-top: 10px; }
 .small-btn { background: rgba(255,255,255,.2); color: #fff; font-size: 12px; padding: 8px 12px; margin: 5px; }
+.clear-btn { background: #ff5252; color: #fff; font-size: 14px; padding: 12px 18px; margin-top: 12px; }
 #testBanner { display: none; background: #ffd879; color: #183b36; padding: 10px; border-radius: 10px; font-weight: bold; margin-bottom: 15px; }
 #alreadyPlayed { display: none; background: #ff5252; color: white; padding: 14px; border-radius: 12px; font-weight: bold; margin: 15px 0; }
 #game { display: none; }
@@ -34,6 +35,7 @@ button:hover:not(:disabled) { transform: scale(1.06); }
 #guessSection { display: none; background: rgba(255,255,255,.12); border: 2px solid #ffd879; border-radius: 14px; padding: 18px 14px; margin: 18px 0; }
 #guessSection p { margin: 5px 0; }
 #message { min-height: 55px; font-size: 18px; font-weight: bold; color: #ffd879; margin: 15px 0; }
+#playAgainBox { display: none; margin-top: 15px; background: rgba(255,255,255,.1); border-radius: 12px; padding: 12px; }
 #ranking { margin-top: 25px; background: rgba(0,0,0,.25); border-radius: 14px; padding: 15px; text-align: left; }
 #ranking h3 { margin: 0 0 10px 0; color: #ffd879; text-align: center; }
 #ranking table { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -52,7 +54,13 @@ a { color: #ffd879; }
   <div style="font-size:45px">🕵️‍♂️🎄</div>
   <h1>THE MYSTERY TEAMMATE</h1>
   <p>Can you discover who your teammate is?</p>
-  <div id="alreadyPlayed">🔒 Ya jugaste esta misión.<br>Solo tienes 1 oportunidad por participante.<br>El resultado se revelará al final del concurso. 🎄</div>
+
+  <!-- YA JUGÓ + BOTÓN BORRAR INTENTO -->
+  <div id="alreadyPlayed">🔒 Ya jugaste esta misión.<br>Solo tienes 1 oportunidad por participante.<br>El resultado se revelará al final del concurso. 🎄<br><br>
+    <button class="clear-btn" onclick="clearAttempt()">🗑️ Borrar mi intento y jugar de nuevo</button>
+    <p style="font-size:11px; font-weight:normal; margin:8px 0 0 0;">Solo borra el bloqueo de este celular. Tu puntaje ya guardado en el Sheet NO se borra.</p>
+  </div>
+
   <div id="welcome">
     <p>¡Bienvenido a la misión secreta!</p>
     <p>Ingresa tu nombre para comenzar:</p>
@@ -60,7 +68,9 @@ a { color: #ffd879; }
     <button class="primary" onclick="startGame()">START GAME 🎮</button>
     <p style="font-size:13px; color:#ddd;">⏱️ 1 minuto. Solo 1 oportunidad.<br>Cada pista hace zoom out a la imagen y te quita 20 puntos.<br>Si llegas a la 5ta pista, debes adivinar obligatoriamente.</p>
     <button class="small-btn" onclick="enterTest()">🧪 Entrar a Modo Test</button>
+    <button class="small-btn" onclick="clearAttempt()">🗑️ Borrar intento</button>
   </div>
+
   <div id="game">
     <p>Agente: <strong id="player"></strong></p>
     <div id="timerBox">⏱️ Tiempo: 01:00</div>
@@ -80,7 +90,14 @@ a { color: #ffd879; }
       <p style="font-size:12px; color:#ddd;">Tu puntaje se guardará automáticamente en el ranking global.</p>
     </div>
     <div id="message">¡Buena suerte, agente!</div>
+
+    <!-- BOTÓN PARA VOLVER A JUGAR DESPUÉS DE TERMINAR -->
+    <div id="playAgainBox">
+      <p style="margin:0 0 8px 0; font-size:14px;">¿Quieres probar de nuevo para verificar que se guardó?</p>
+      <button class="clear-btn" onclick="clearAttempt()">🗑️ Borrar intento y jugar otra vez</button>
+    </div>
   </div>
+
   <div id="ranking">
     <h3 id="rankingTitle">🏆 RANKING EN VIVO - TOP PUNTAJES</h3>
     <div id="rankingContent"><div class="empty">Cargando ranking... ⏳</div></div>
@@ -88,7 +105,6 @@ a { color: #ffd879; }
   <div class="footer">❤️ La Valeta Advent Calendar 2026<br><br><a href="https://johnpierreb-lgtm.github.io/lavaleta-advent-calendar1/">Back to Advent Calendar 🎄</a></div>
 </div>
 <script>
-// 👇 TU GOOGLE SHEET YA CONECTADO
 const SHEET_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
 
 const CLUES = [
@@ -113,6 +129,18 @@ if (!TEST_MODE && localStorage.getItem("mystery_played") === "1") {
   document.getElementById("alreadyPlayed").style.display = "block";
 }
 function markAsPlayed() { if (!TEST_MODE) localStorage.setItem("mystery_played", "1"); }
+
+// 👇 BORRAR INTENTO - Para jugar otra vez y ver si se guarda
+function clearAttempt() {
+  if (!confirm("¿Borrar tu intento para jugar otra vez?\nTu puntaje guardado en el Sheet NO se borra.")) return;
+  localStorage.removeItem("mystery_played");
+  localStorage.removeItem("mystery_guess");
+  location.reload();
+}
+function showPlayAgain() {
+  document.getElementById("playAgainBox").style.display = "block";
+}
+
 let finished = false, hintsUsed = 0, timeLeft = 60, timerInterval = null;
 let revealedClues = 1;
 let currentPlayer = "";
@@ -202,6 +230,7 @@ function loseGame(message, guessText){
   showFullImage(randomImg);
   showScore(0);
   saveScoreGlobal(currentPlayer, 0, guessText || "Sin respuesta", false);
+  showPlayAgain();
   if (TEST_MODE) document.getElementById("message").innerHTML += "<br>🧪 TEST: Imagen pista al azar: " + randomImg;
 }
 function timeUp(){ loseGame("⏰ ¡TIEMPO AGOTADO!", "Tiempo agotado"); }
@@ -252,6 +281,7 @@ function finishGame(){
     saveScoreGlobal(currentPlayer, 0, guess, false);
     if (TEST_MODE) document.getElementById("message").innerHTML += "<br><br>🧪 TEST: ❌ INCORRECTO - Imagen pista: " + randomImg;
   }
+  showPlayAgain();
   try { localStorage.setItem("mystery_guess", guess); } catch(e){}
 }
 </script>
