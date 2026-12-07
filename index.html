@@ -25,11 +25,8 @@ button:hover:not(:disabled) { transform: scale(1.06); }
 .clues { background: rgba(0,0,0,.2); border-radius: 14px; padding: 15px; margin: 20px 0; text-align: left; }
 .clues p { margin: 9px 0; }
 .clues .locked { color: #999; }
-
-/* === IMAGEN DEL GRINCH EN ZOOM OUT === */
 #mystery-container { position: relative; width: 220px; height: 220px; margin: 10px auto 15px auto; border-radius: 18px; overflow: hidden; border: 3px solid #ffd879; background: #0a2e2a; }
 #mysteryImg { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s ease, filter 0.8s ease; transform-origin: center center; }
-
 #newClueBox { display: none; background: rgba(255,216,121,.15); border: 2px dashed #ffd879; border-radius: 14px; padding: 12px; margin: 15px 0; text-align: left; }
 #newClueTitle { color: #ffd879; font-weight: bold; margin: 0 0 5px 0; }
 #scoreBox { display: none; background: #ffd879; color: #183b36; font-size: 22px; font-weight: bold; padding: 12px; border-radius: 12px; margin: 15px 0; }
@@ -53,18 +50,15 @@ a { color: #ffd879; }
     <p>Ingresa tu nombre para comenzar:</p>
     <input id="playerName" placeholder="Tu nombre como aparece en Teams"><br>
     <button class="primary" onclick="startGame()">START GAME 🎮</button>
-    <p style="font-size:13px; color:#ddd;">⏱️ 1 minuto. Solo 1 oportunidad.<br>Cada pista hace zoom out a la imagen y te quita 20 puntos.<br>Si gastas las 5 pistas, pierdes como ahorcado.</p>
+    <p style="font-size:13px; color:#ddd;">⏱️ 1 minuto. Solo 1 oportunidad.<br>Cada pista hace zoom out a la imagen y te quita 20 puntos.<br>Si llegas a la 5ta pista, debes adivinar obligatoriamente.</p>
   </div>
   <div id="game">
     <p>Agente: <strong id="player"></strong></p>
     <div id="timerBox">⏱️ Tiempo: 01:00</div>
     <div class="clues"><strong>🔎 MYSTERY CLUES</strong><div id="cluesList"></div></div>
-
-    <!-- IMAGEN DEL GRINCH EN ZOOM OUT -->
     <div id="mystery-container">
       <img id="mysteryImg" src="grinch.jpg" alt="Imagen">
     </div>
-
     <div id="newClueBox"><p id="newClueTitle">💡 ¡NUEVA PISTA DESBLOQUEADA!</p><p id="newClueText"></p></div>
     <div id="scoreBox"></div>
     <p>¿Ya sabes quién es?<br>Si necesitas más ayuda, pide otra pista:</p>
@@ -83,24 +77,21 @@ a { color: #ffd879; }
   <div class="footer">❤️ La Valeta Advent Calendar 2026<br><br><a href="https://johnpierreb-lgtm.github.io/lavaleta-advent-calendar1/">Back to Advent Calendar 🎄</a></div>
 </div>
 <script>
+// 👇 TUS 5 PISTAS
 const CLUES = [
-  "🎯 Pista 1: Aquí va algo divertido de Alonso...",
-  "🤣 Pista 2: Aquí va algo divertido 2...",
-  "⭐ Pista 3: Aquí va algo divertido 3...",
-  "🎵 Pista 4: Aquí va algo divertido 4...",
-  "🍕 Pista 5: Aquí va algo divertido 5...",
+  "🛼 Pista 1: Le gusta patinar",
+  "🦇 Pista 2: Comer murciélago",
+  "🏊 Pista 3: Nada en el río",
+  "🐳 Pista 4: Juega con ballenas",
+  "🐱 Pista 5: Habla con gatos",
 ];
 const CORRECT_NAME = "ALONSO";
 const WIN_MESSAGE = "😲 LEGENDARY! THE GRINCH IS IMPRESSED!";
 const LOSE_MESSAGE = "💚 Esa no era la respuesta... ¡Inténtalo la próxima vez!";
-const LOSE_BY_CLUES_MESSAGE = "💚 ¡SE ACABARON LAS PISTAS! El Grinch te atrapó como en el ahorcado...";
-const WIN_IMAGE = "gano.jpg";
+const WIN_IMAGE = "gano.jpg"; // Si acierta
 
-// 👇 IMAGEN DEL GRINCH - SE VA HACIENDO ZOOM OUT CON CADA PISTA
+// 👇 IMAGEN DEL GRINCH - LA ÚNICA IMAGEN, SE HACE ZOOM OUT Y NO SE CAMBIA AL PERDER
 const GRINCH_IMAGE = "grinch.jpg";
-
-// 👇 IMAGEN DEL GRINCH CUANDO PIERDE - Sale 1 al azar
-const LOSE_IMAGES = ["pista1.jpg", "pista2.jpg", "pista3.jpg", "pista4.jpg"];
 
 const params = new URLSearchParams(window.location.search);
 const TEST_MODE = params.get("test") === "1";
@@ -122,9 +113,6 @@ function renderClues() {
     else return `<p class="locked">🔒 Pista ${i+1}: Bloqueada - Pide otra pista para verla</p>`;
   }).join("");
 }
-
-// === ZOOM OUT TIPO AHORCADO ===
-// Pista 1 = super cerca (zoom 3.0), Pista 2 = 2.5, Pista 3 = 2.0, Pista 4 = 1.5, Pista 5 = 1.0 (completa = pierdes)
 function updateZoomOut() {
   const img = document.getElementById("mysteryImg");
   const zoomLevels = [3.0, 2.5, 2.0, 1.5, 1.0];
@@ -132,9 +120,16 @@ function updateZoomOut() {
   img.style.transform = `scale(${zoom})`;
   img.style.filter = `blur(${Math.max(0, 8 - (revealedClues * 1.5))}px) brightness(${0.5 + (revealedClues * 0.1)})`;
 }
-function revealFullImage(src) {
+// AL PERDER NO SE CAMBIA LA IMAGEN - Se queda la misma del Grinch, solo se muestra completa
+function showFullGrinch() {
   const img = document.getElementById("mysteryImg");
-  img.src = src;
+  img.src = GRINCH_IMAGE;
+  img.style.transform = "scale(1)";
+  img.style.filter = "none";
+}
+function showWinImage() {
+  const img = document.getElementById("mysteryImg");
+  img.src = WIN_IMAGE;
   img.style.transform = "scale(1)";
   img.style.filter = "none";
 }
@@ -170,24 +165,23 @@ function getScore() {
   if (score < 0) score = 0;
   return score;
 }
-function loseGame(message, isByClues) {
+function loseGame(message) {
   if (finished) return;
   finished = true; markAsPlayed(); clearInterval(timerInterval);
   document.getElementById("hintBtn").disabled = true;
   document.getElementById("finishBtn").disabled = true;
   document.getElementById("guessSection").style.display = "none";
   document.getElementById("message").innerHTML = message + "<br>Tu respuesta quedó registrada.<br>El resultado se revelará al final del concurso. 🎄";
-  const randomImg = LOSE_IMAGES[Math.floor(Math.random() * LOSE_IMAGES.length)];
-  revealFullImage(randomImg);
+  // NO SE CAMBIA LA IMAGEN - Se queda la misma del Grinch
+  showFullGrinch();
   showScore(0);
-  if (TEST_MODE) document.getElementById("message").innerHTML += "<br>🧪 TEST: Grinch al azar: " + randomImg + (isByClues ? " - Perdió por gastar las 5 pistas" : "");
 }
 function timeUp() {
-  loseGame("⏰ ¡TIEMPO AGOTADO!", false);
+  loseGame("⏰ ¡TIEMPO AGOTADO!");
 }
 function askForClue() {
   if (finished) return;
-  if (revealedClues >= CLUES.length) { alert("¡Ya viste las 5 pistas!"); return; }
+  if (revealedClues >= CLUES.length) { alert("¡Ya viste las 5 pistas! Debes adivinar ahora."); showGuessBox(); return; }
   hintsUsed++;
   revealedClues++;
   renderClues();
@@ -196,14 +190,14 @@ function askForClue() {
   box.style.display = "block";
   document.getElementById("newClueText").textContent = newClue;
   updateZoomOut();
-  document.getElementById("message").innerHTML = `💡 Nueva pista desbloqueada + la imagen hizo zoom out.<br>Pierdes 20 puntos. Tu puntaje: ${getScore()} puntos.`;
-  // === SI SE ACABAN LAS 5 PISTAS, PIERDES COMO AHORCADO ===
   if (revealedClues >= CLUES.length) {
+    // === 5TA PISTA: OBLIGA A COLOCAR EL NOMBRE ===
     document.getElementById("hintBtn").disabled = true;
-    document.getElementById("hintBtn").textContent = "❌ SE ACABARON LAS PISTAS";
-    setTimeout(() => {
-      loseGame(LOSE_BY_CLUES_MESSAGE, true);
-    }, 1200);
+    document.getElementById("hintBtn").textContent = "✅ YA VISTE LAS 5 PISTAS - ¡AHORA ADIVINA!";
+    document.getElementById("message").innerHTML = `💡 ¡Última pista! Ya no hay más pistas.<br>Debes escribir el nombre AHORA. Si aciertas ganas con 20 puntos, si no, pierdes.`;
+    showGuessBox();
+  } else {
+    document.getElementById("message").innerHTML = `💡 Nueva pista desbloqueada + la imagen hizo zoom out.<br>Pierdes 20 puntos. Tu puntaje: ${getScore()} puntos.`;
   }
 }
 function showGuessBox() {
@@ -212,7 +206,11 @@ function showGuessBox() {
   document.getElementById("finishBtn").disabled = true;
   document.getElementById("finishBtn").textContent = "✍️ ESCRIBE TU RESPUESTA ABAJO 👇";
   document.getElementById("guessName").focus();
-  document.getElementById("message").textContent = "Escribe el nombre que crees que es y confirma.";
+  if (revealedClues >= CLUES.length) {
+    document.getElementById("message").textContent = "¡Última oportunidad! Escribe el nombre que crees que es.";
+  } else {
+    document.getElementById("message").textContent = "Escribe el nombre que crees que es y confirma.";
+  }
 }
 function finishGame() {
   if (finished) return;
@@ -223,13 +221,17 @@ function finishGame() {
   document.getElementById("guessSection").style.display = "none";
   const isCorrect = normalizeName(guess) === normalizeName(CORRECT_NAME);
   if (isCorrect) {
+    // ✅ ACIERTA - Aunque sea con la 5ta pista, gana con el mínimo puntaje (20 pts)
     let score = getScore();
-    revealFullImage(WIN_IMAGE);
+    showWinImage();
     document.getElementById("message").innerHTML = WIN_MESSAGE + "<br>Tu respuesta: <strong>" + guess + "</strong><br>Gracias, tu respuesta quedó guardada.<br>El resultado se revelará al final del concurso. 🎄";
     showScore(score);
     if (TEST_MODE) document.getElementById("message").innerHTML += "<br><br>🧪 TEST: ✅ CORRECTO - " + score + " pts";
   } else {
-    loseGame(LOSE_MESSAGE + "<br>Tu respuesta: <strong>" + guess + "</strong>", false);
+    // ❌ NO ACIERTA - Pierde, imagen NO cambia, se queda la misma del Grinch
+    document.getElementById("message").innerHTML = LOSE_MESSAGE + "<br>Tu respuesta: <strong>" + guess + "</strong><br>Gracias, tu respuesta quedó guardada.<br>El resultado se revelará al final del concurso. 🎄";
+    showFullGrinch();
+    showScore(0);
     if (TEST_MODE) document.getElementById("message").innerHTML += "<br><br>🧪 TEST: ❌ INCORRECTO";
   }
   try { localStorage.setItem("mystery_guess", guess); } catch(e) {}
