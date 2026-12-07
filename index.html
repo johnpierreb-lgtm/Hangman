@@ -5,97 +5,130 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Mystery Teammate | La Valeta - Día 8</title>
 <style>
-* { box-sizing: border-box; }
-body { margin: 0; min-height: 100vh; font-family: Arial, sans-serif; color: white; text-align: center; background: linear-gradient(145deg, #102b35, #174b43, #09252d); padding: 25px 15px; }
-.container { max-width: 650px; margin: auto; padding: 28px 20px; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.2); border-radius: 22px; box-shadow: 0 10px 35px #0005; }
-h1 { color: #ffd879; font-size: 30px; }
-input { width: 100%; max-width: 350px; padding: 13px; border: 0; border-radius: 10px; font-size: 16px; margin: 10px 0; }
-button { border: 0; border-radius: 9px; padding: 12px 15px; font-weight: bold; cursor: pointer; transition: .2s; }
-button:hover:not(:disabled) { transform: scale(1.06); }
-.primary { background: #ffd879; color: #183b36; font-size: 16px; }
-.hint-btn { background: #fff; color: #183b36; font-size: 17px; padding: 16px; width: 100%; max-width: 420px; }
-.finish-btn { background: #2ecc71; color: #fff; font-size: 18px; padding: 16px; width: 100%; max-width: 420px; margin-top: 12px; }
-.confirm-btn { background: #ffd879; color: #183b36; font-size: 17px; padding: 14px 20px; width: 100%; max-width: 420px; margin-top: 10px; }
-.delete-btn { background: transparent; color: #ff8a8a; font-size: 13px; padding: 10px; margin-top: 8px; text-decoration: underline; }
-#countdown { background: #1E7A4C; color: #fff; text-align: center; padding: 10px; font-weight: 800; font-size: 14px; border-radius: 10px; margin-bottom: 12px; }
+* { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+/* COLORES DE LA IMAGEN - DÍA 6 */
+body { margin: 0; min-height: 100vh; color: #111; text-align: center; background: #0F1E3D; padding: 15px; overflow-x: hidden; position: relative; }
+.container { max-width: 480px; margin: auto; background: #fff; color: #111; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.5); position: relative; z-index: 2; }
+.header-top { background: #0F1E3D; color: #fff; padding: 18px 15px; border-bottom: 4px solid #C1272D; position: relative; overflow: hidden; }
+.header-top h1 { color: #fff; font-size: 22px; margin: 5px 0; }
+.header-top h1 span { color: #FFD879; }
+.header-top p { color: #DCEBF5; font-size: 13px; margin: 5px 0 0; opacity: .9; }
+.snow-header { position: absolute; top: 0; left: 0; right: 0; font-size: 14px; letter-spacing: 8px; opacity: .35; color: #fff; white-space: nowrap; overflow: hidden; }
+.body-content { padding: 20px; }
+h1 { color: #0F1E3D; }
+input { width: 100%; max-width: 350px; padding: 14px; border: 1px solid #ddd; border-radius: 12px; font-size: 16px; margin: 10px 0; }
+button { border: 0; border-radius: 12px; padding: 14px 15px; font-weight: 800; cursor: pointer; transition: .2s; }
+button:hover:not(:disabled) { transform: scale(1.03); }
+.primary { background: #C1272D; color: #fff; font-size: 16px; width: 100%; max-width: 350px; }
+.hint-btn { background: #0F1E3D; color: #fff; font-size: 16px; padding: 16px; width: 100%; max-width: 420px; }
+.finish-btn { background: #1E7A4C; color: #fff; font-size: 18px; padding: 16px; width: 100%; max-width: 420px; margin-top: 12px; }
+.confirm-btn { background: #FFD879; color: #0F1E3D; font-size: 17px; padding: 14px 20px; width: 100%; max-width: 420px; margin-top: 10px; }
+.delete-btn { background: transparent; color: #C1272D; font-size: 13px; padding: 10px; margin-top: 8px; text-decoration: underline; }
+#countdown { background: #1E7A4C; color: #fff; text-align: center; padding: 10px; font-weight: 800; font-size: 14px; }
 #bloqueoHora { display: none; background: #ff5252; color: white; padding: 18px; border-radius: 14px; font-weight: bold; margin: 15px 0; }
 #alreadyPlayed { display: none; background: #ff5252; color: white; padding: 14px; border-radius: 12px; font-weight: bold; margin: 15px 0; }
 #game { display: none; }
-#timerBox { background: #ff5252; color: white; font-size: 22px; font-weight: bold; padding: 10px; border-radius: 12px; margin: 10px 0; }
+#timerBox { background: #C1272D; color: white; font-size: 22px; font-weight: bold; padding: 10px; border-radius: 12px; margin: 10px 0; }
 #timerBox.warning { background: #ff9800; animation: blink 1s infinite; }
 @keyframes blink { 50% { opacity: .6; } }
-.clues { background: rgba(0,0,0,.2); border-radius: 14px; padding: 15px; margin: 20px 0; text-align: left; }
+.clues { background: #F2F6FC; border-radius: 14px; padding: 15px; margin: 20px 0; text-align: left; color: #111; }
 .clues p { margin: 9px 0; }
 .clues .locked { color: #999; }
-#mystery-container { position: relative; width: 220px; height: 220px; margin: 10px auto 15px auto; border-radius: 18px; overflow: hidden; border: 3px solid #ffd879; background: #0a2e2a; }
+#mystery-container { position: relative; width: 220px; height: 220px; margin: 10px auto 15px auto; border-radius: 18px; overflow: hidden; border: 3px solid #0F1E3D; background: #0a2e2a; }
 #mysteryImg { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s ease, filter 0.8s ease; transform-origin: center center; }
-#newClueBox { display: none; background: rgba(255,216,121,.15); border: 2px dashed #ffd879; border-radius: 14px; padding: 12px; margin: 15px 0; text-align: left; }
-#newClueTitle { color: #ffd879; font-weight: bold; margin: 0 0 5px 0; }
-#scoreBox { display: none; background: #ffd879; color: #183b36; font-size: 22px; font-weight: bold; padding: 12px; border-radius: 12px; margin: 15px 0; }
-#guessSection { display: none; background: rgba(255,255,255,.12); border: 2px solid #ffd879; border-radius: 14px; padding: 18px 14px; margin: 18px 0; }
-#guessSection p { margin: 5px 0; }
-#message { min-height: 55px; font-size: 18px; font-weight: bold; color: #ffd879; margin: 15px 0; }
-#ranking { margin-top: 25px; background: rgba(0,0,0,.25); border-radius: 14px; padding: 15px; text-align: left; }
-#ranking h3 { margin: 0 0 10px 0; color: #ffd879; text-align: center; }
-.leader { padding: 10px; border-bottom: 1px solid rgba(255,255,255,.15); display: flex; justify-content: space-between; }
-.leader b { color: #ffd879; }
-.leader.top1 { background: rgba(255,216,121,.25); border: 2px solid #ffd879; border-radius: 12px; margin-bottom: 8px; }
-.leader.top2 { background: rgba(46,204,113,.2); border: 1px solid #2ecc71; border-radius: 12px; margin-bottom: 8px; }
-.leader.top3 { background: rgba(255,255,255,.1); border: 1px solid #999; border-radius: 12px; margin-bottom: 8px; }
+#newClueBox { display: none; background: #FFF8E1; border: 2px dashed #FFD879; border-radius: 14px; padding: 12px; margin: 15px 0; text-align: left; }
+#newClueTitle { color: #0F1E3D; font-weight: bold; margin: 0 0 5px 0; }
+#scoreBox { display: none; background: #FFD879; color: #0F1E3D; font-size: 20px; font-weight: bold; padding: 12px; border-radius: 12px; margin: 15px 0; }
+#guessSection { display: none; background: #F2F6FC; border: 2px solid #FFD879; border-radius: 14px; padding: 18px 14px; margin: 18px 0; }
+#guessSection p { margin: 5px 0; color: #111; }
+#message { min-height: 55px; font-size: 18px; font-weight: bold; color: #0F1E3D; margin: 15px 0; }
+#ranking { margin-top: 25px; background: #F2F6FC; border-radius: 14px; padding: 15px; text-align: left; }
+#ranking h3 { margin: 0 0 10px 0; color: #0F1E3D; text-align: center; }
+.leader { padding: 12px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; background: #fff; }
+.leader b { color: #C1272D; }
+.leader.top1 { background: #FFF0F0; border: 2px solid #C1272D; border-radius: 12px; margin-bottom: 8px; }
+.leader.top2 { background: #F0F8F4; border: 1px solid #1E7A4C; border-radius: 12px; margin-bottom: 8px; }
+.leader.top3 { background: #F8F8F8; border: 1px solid #999; border-radius: 12px; margin-bottom: 8px; }
 .live-dot { display: inline-block; width: 10px; height: 10px; background: #1E7A4C; border-radius: 50%; margin-right: 5px; animation: parpadeo 1s infinite; }
 @keyframes parpadeo { 0%,100%{opacity:1} 50%{opacity:.3} }
-.footer { margin-top: 25px; font-size: 13px; color: #ddd; }
-a { color: #ffd879; }
-@media(max-width:400px){ h1{font-size:24px;} #mystery-container{width:190px;height:190px;} }
+.footer { margin-top: 20px; font-size: 13px; color: #666; padding-bottom: 5px; }
+.footer a { color: #0F1E3D; font-weight: 800; }
+/* COPOS DE NIEVE - COMO EN LA IMAGEN */
+.snowflake { position: fixed; top: -20px; color: #fff; font-size: 18px; opacity: .9; pointer-events: none; z-index: 1; animation: caer linear infinite; will-change: transform; }
+@keyframes caer { to { transform: translateY(110vh) rotate(360deg); } }
+@media(max-width:400px){ .header-top h1{font-size:19px;} #mystery-container{width:190px;height:190px;} }
 </style>
 </head>
 <body>
+<div id="nieve"></div>
 <div class="container">
-  <div style="font-size:45px">🕵️‍♂️🎄</div>
-  <h1>THE MYSTERY TEAMMATE</h1>
-  <p>Can you discover who your teammate is? - Día 8</p>
+  <div class="header-top">
+    <div class="snow-header">❄ ❄ ❄ ❄ ❄ ❄ ❄ ❄ ❄ ❄ ❄ ❄ ❄ ❄ ❄</div>
+    <div style="font-size:32px">🕵️‍♂️🎄</div>
+    <h1>🎄 DÍA 8 - <span>THE MYSTERY TEAMMATE</span> 🎄</h1>
+    <p>❄️ La Valeta • Advent Calendar • Solo 8 de Diciembre - 10:00 AM a 11:59 PM ❄️</p>
+  </div>
   <div id="countdown">Cargando...</div>
-  <div id="bloqueoHora"><h2 id="tituloBloqueo">⏰ ¡Concurso Terminado!</h2><p id="textoBloqueo" style="font-weight:normal"></p></div>
-  <div id="alreadyPlayed">🔒 Ya jugaste esta misión.<br>Solo tienes 1 oportunidad por participante.</div>
-  <div id="welcome">
-    <p>¡Bienvenido a la misión secreta!</p>
-    <p>Ingresa tu nombre para comenzar:</p>
-    <input id="playerName" placeholder="Tu nombre como aparece en Teams"><br>
-    <button class="primary" onclick="startGame()">START GAME 🎮</button>
-    <br>
-    <button class="delete-btn" onclick="borrarIntento()">🗑️ Borrar mi intento y jugar de nuevo</button>
-    <p style="font-size:13px; color:#ddd;">⏱️ 1 minuto. Solo 1 oportunidad.<br>Cada pista hace zoom out y te quita 20 puntos.<br>Si llegas a la 5ta pista, debes adivinar obligatoriamente.<br>📅 Solo 8 de Diciembre - 10:00 AM a 11:59 PM</p>
-    <p id="msg1" style="color:#ff8a8a; font-weight:700; text-align:center;"></p>
-  </div>
-  <div id="game">
-    <p>Agente: <strong id="player"></strong></p>
-    <div id="timerBox">⏱️ Tiempo: 01:00</div>
-    <div class="clues"><strong>🔎 MYSTERY CLUES</strong><div id="cluesList"></div></div>
-    <div id="mystery-container"><img id="mysteryImg" src="grinch.jpg" alt="Imagen"></div>
-    <div id="newClueBox"><p id="newClueTitle">💡 ¡NUEVA PISTA DESBLOQUEADA!</p><p id="newClueText"></p></div>
-    <div id="scoreBox"></div>
-    <p>¿Ya sabes quién es?<br>Si necesitas más ayuda, pide otra pista:</p>
-    <button class="hint-btn" id="hintBtn" onclick="askForClue()">💡 NECESITO OTRA PISTA (-20 PUNTOS)</button>
-    <button class="finish-btn" id="finishBtn" onclick="showGuessBox()">✅ ¡YA SÉ QUIÉN ES! TERMINAR MISIÓN</button>
-    <div id="guessSection">
-      <p style="font-size:19px; font-weight:bold; color:#ffd879;">🕵️‍♂️ ¿Quién crees que es?</p>
-      <p>Escribe el nombre del Mystery Teammate:</p>
-      <input id="guessName" placeholder="Escribe el nombre aquí...">
+  <div class="body-content">
+    <div id="bloqueoHora"><h2 id="tituloBloqueo">⏰ ¡Concurso Terminado!</h2><p id="textoBloqueo" style="font-weight:normal"></p></div>
+    <div id="alreadyPlayed">🔒 Ya jugaste esta misión.<br>Solo tienes 1 oportunidad por participante.</div>
+    <div id="welcome">
+      <p>¡Bienvenido a la misión secreta!</p>
+      <p style="color:#666;font-size:14px">Ingresa tu nombre para comenzar:</p>
+      <input id="playerName" placeholder="Tu nombre como aparece en Teams"><br>
+      <button class="primary" onclick="startGame()">START GAME 🎮</button>
       <br>
-      <button class="confirm-btn" onclick="finishGame()">CONFIRMAR MI RESPUESTA ✅</button>
-      <p style="font-size:12px; color:#ddd;">Tu puntaje se guardará automáticamente en el ranking del Día 8.</p>
+      <button class="delete-btn" onclick="borrarIntento()">🗑️ Borrar mi intento y jugar de nuevo</button>
+      <p style="font-size:13px; color:#666;">⏱️ 1 minuto. Solo 1 oportunidad.<br>Cada pista hace zoom out y te quita 20 puntos.<br>Si llegas a la 5ta pista, debes adivinar obligatoriamente.<br>📅 Solo 8 de Diciembre - 10:00 AM a 11:59 PM</p>
+      <p id="msg1" style="color:#C1272D; font-weight:700; text-align:center;"></p>
     </div>
-    <div id="message">¡Buena suerte, agente!</div>
+    <div id="game">
+      <p>Agente: <strong id="player"></strong></p>
+      <div id="timerBox">⏱️ Tiempo: 01:00</div>
+      <div class="clues"><strong>🔎 MYSTERY CLUES</strong><div id="cluesList"></div></div>
+      <div id="mystery-container"><img id="mysteryImg" src="grinch.jpg" alt="Imagen"></div>
+      <div id="newClueBox"><p id="newClueTitle">💡 ¡NUEVA PISTA DESBLOQUEADA!</p><p id="newClueText"></p></div>
+      <div id="scoreBox"></div>
+      <p>¿Ya sabes quién es?<br>Si necesitas más ayuda, pide otra pista:</p>
+      <button class="hint-btn" id="hintBtn" onclick="askForClue()">💡 NECESITO OTRA PISTA (-20 PUNTOS)</button>
+      <button class="finish-btn" id="finishBtn" onclick="showGuessBox()">✅ ¡YA SÉ QUIÉN ES! TERMINAR MISIÓN</button>
+      <div id="guessSection">
+        <p style="font-size:19px; font-weight:bold; color:#0F1E3D;">🕵️‍♂️ ¿Quién crees que es?</p>
+        <p>Escribe el nombre del Mystery Teammate:</p>
+        <input id="guessName" placeholder="Escribe el nombre aquí...">
+        <br>
+        <button class="confirm-btn" onclick="finishGame()">CONFIRMAR MI RESPUESTA ✅</button>
+        <p style="font-size:12px; color:#666;">Tu puntaje se guardará automáticamente en el ranking del Día 8.</p>
+      </div>
+      <div id="message">¡Buena suerte, agente!</div>
+    </div>
+    <div id="ranking">
+      <h3><span class="live-dot"></span>🏆 RANKING EN VIVO - DÍA 8</h3>
+      <div id="ganadoresFull" style="text-align:center;color:#888;font-size:13px;padding:15px;">Cargando ranking...</div>
+    </div>
+    <div class="footer">❤️ La Valeta Advent Calendar 2026<br><br><a href="https://johnpierreb-lgtm.github.io/lavaleta-advent-calendar1/">Back to Advent Calendar 🎄</a></div>
   </div>
-  <div id="ranking">
-    <h3><span class="live-dot"></span>🏆 RANKING EN VIVO - DÍA 8</h3>
-    <div id="ganadoresFull" style="text-align:center;color:#ccc;font-size:13px;padding:15px;">Cargando ranking...</div>
-  </div>
-  <div class="footer">❤️ La Valeta Advent Calendar 2026<br><br><a href="https://johnpierreb-lgtm.github.io/lavaleta-advent-calendar1/">Back to Advent Calendar 🎄</a></div>
 </div>
 <script>
+// ===== COPOS DE NIEVE DE LA IMAGEN =====
+(function(){
+  const cont = document.getElementById('nieve');
+  const copos = ['❄','❅','❆'];
+  for(let i=0;i<18;i++){
+    const s = document.createElement('div');
+    s.className='snowflake';
+    s.textContent = copos[Math.floor(Math.random()*copos.length)];
+    s.style.left = Math.random()*100 + 'vw';
+    s.style.fontSize = (10 + Math.random()*12) + 'px';
+    s.style.opacity = (0.4 + Math.random()*0.5);
+    s.style.animationDuration = (6 + Math.random()*6) + 's';
+    s.style.animationDelay = (Math.random()*5) + 's';
+    s.style.willChange = 'transform';
+    cont.appendChild(s);
+  }
+})();
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
-const MODO_TEST = true;
+const MODO_TEST = false;
 const PARAMS = new URLSearchParams(location.search);
 const SIMULAR_CIERRE = PARAMS.get('ver') === 'cerrado';
 if(PARAMS.get('reset') === '1'){
@@ -330,14 +363,14 @@ async function loadRanking(){
     const medallas=['🥇','🥈','🥉'];
     let html = '';
     if(todos.length===0){
-      html = '<div style="text-align:center;color:#ccc;font-size:13px;padding:15px">Aún no hay participantes. ¡Sé la primera persona en el ranking! 🎄</div>';
+      html = '<div style="text-align:center;color:#888;font-size:13px;padding:15px">Aún no hay participantes. ¡Sé la primera persona en el ranking! 🎄</div>';
     } else {
       html = todos.map((x,i)=>{
         const cls = i===0?'top1':i===1?'top2':i===2?'top3':'';
         const medalla = i<3 ? medallas[i] : `${i+1}.`;
         const estado = (x.estado||x.Estado)==='JUGANDO' ? ' • jugando...' : '';
         return `<div class="leader ${cls}"><span><span>${medalla}</span> ${x.nombre||x.Nombre}${estado}</span><b>${x.puntaje ?? x.Puntaje ?? 0} pts</b></div>`;
-      }).join('') + `<p style="text-align:center;color:#ccc;font-size:12px;margin-top:10px">Total participantes: ${todos.length} • Se actualiza solo</p>`;
+      }).join('') + `<p style="text-align:center;color:#888;font-size:12px;margin-top:10px">Total participantes: ${todos.length} • Se actualiza solo</p>`;
     }
     document.getElementById('ganadoresFull').innerHTML = html;
   }catch(e){}
