@@ -6,7 +6,6 @@
 <title>The Mystery Teammate | La Valeta - Día 8</title>
 <style>
 * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
-/* COLORES DE LA IMAGEN - DÍA 6 */
 body { margin: 0; min-height: 100vh; color: #111; text-align: center; background: #0F1E3D; padding: 15px; overflow-x: hidden; position: relative; }
 .container { max-width: 480px; margin: auto; background: #fff; color: #111; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.5); position: relative; z-index: 2; }
 .header-top { background: #0F1E3D; color: #fff; padding: 18px 15px; border-bottom: 4px solid #C1272D; position: relative; overflow: hidden; }
@@ -15,7 +14,6 @@ body { margin: 0; min-height: 100vh; color: #111; text-align: center; background
 .header-top p { color: #DCEBF5; font-size: 13px; margin: 5px 0 0; opacity: .9; }
 .snow-header { position: absolute; top: 0; left: 0; right: 0; font-size: 14px; letter-spacing: 8px; opacity: .35; color: #fff; white-space: nowrap; overflow: hidden; }
 .body-content { padding: 20px; }
-h1 { color: #0F1E3D; }
 input { width: 100%; max-width: 350px; padding: 14px; border: 1px solid #ddd; border-radius: 12px; font-size: 16px; margin: 10px 0; }
 button { border: 0; border-radius: 12px; padding: 14px 15px; font-weight: 800; cursor: pointer; transition: .2s; }
 button:hover:not(:disabled) { transform: scale(1.03); }
@@ -26,7 +24,6 @@ button:hover:not(:disabled) { transform: scale(1.03); }
 .delete-btn { background: transparent; color: #C1272D; font-size: 13px; padding: 10px; margin-top: 8px; text-decoration: underline; }
 #countdown { background: #1E7A4C; color: #fff; text-align: center; padding: 10px; font-weight: 800; font-size: 14px; }
 #bloqueoHora { display: none; background: #ff5252; color: white; padding: 18px; border-radius: 14px; font-weight: bold; margin: 15px 0; }
-#alreadyPlayed { display: none; background: #ff5252; color: white; padding: 14px; border-radius: 12px; font-weight: bold; margin: 15px 0; }
 #game { display: none; }
 #timerBox { background: #C1272D; color: white; font-size: 22px; font-weight: bold; padding: 10px; border-radius: 12px; margin: 10px 0; }
 #timerBox.warning { background: #ff9800; animation: blink 1s infinite; }
@@ -39,8 +36,6 @@ button:hover:not(:disabled) { transform: scale(1.03); }
 #newClueBox { display: none; background: #FFF8E1; border: 2px dashed #FFD879; border-radius: 14px; padding: 12px; margin: 15px 0; text-align: left; }
 #newClueTitle { color: #0F1E3D; font-weight: bold; margin: 0 0 5px 0; }
 #scoreBox { display: none; background: #FFD879; color: #0F1E3D; font-size: 20px; font-weight: bold; padding: 12px; border-radius: 12px; margin: 15px 0; }
-#guessSection { display: none; background: #F2F6FC; border: 2px solid #FFD879; border-radius: 14px; padding: 18px 14px; margin: 18px 0; }
-#guessSection p { margin: 5px 0; color: #111; }
 #message { min-height: 55px; font-size: 18px; font-weight: bold; color: #0F1E3D; margin: 15px 0; }
 #ranking { margin-top: 25px; background: #F2F6FC; border-radius: 14px; padding: 15px; text-align: left; }
 #ranking h3 { margin: 0 0 10px 0; color: #0F1E3D; text-align: center; }
@@ -53,9 +48,17 @@ button:hover:not(:disabled) { transform: scale(1.03); }
 @keyframes parpadeo { 0%,100%{opacity:1} 50%{opacity:.3} }
 .footer { margin-top: 20px; font-size: 13px; color: #666; padding-bottom: 5px; }
 .footer a { color: #0F1E3D; font-weight: 800; }
-/* COPOS DE NIEVE - COMO EN LA IMAGEN */
 .snowflake { position: fixed; top: -20px; color: #fff; font-size: 18px; opacity: .9; pointer-events: none; z-index: 1; animation: caer linear infinite; will-change: transform; }
 @keyframes caer { to { transform: translateY(110vh) rotate(360deg); } }
+/* VENTANA SEPARADA PARA ADIVINAR */
+.modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15,30,61,.85); z-index: 100; justify-content: center; align-items: center; padding: 15px; }
+.modal-overlay.show { display: flex; }
+.modal-box { background: #fff; width: 100%; max-width: 420px; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.5); text-align: center; animation: pop .3s ease; }
+@keyframes pop { from { transform: scale(.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.modal-header { background: #0F1E3D; color: #fff; padding: 18px; border-bottom: 4px solid #C1272D; }
+.modal-header h2 { margin: 5px 0; font-size: 20px; }
+.modal-header p { margin: 0; color: #DCEBF5; font-size: 13px; }
+.modal-body { padding: 20px; }
 @media(max-width:400px){ .header-top h1{font-size:19px;} #mystery-container{width:190px;height:190px;} }
 </style>
 </head>
@@ -71,7 +74,6 @@ button:hover:not(:disabled) { transform: scale(1.03); }
   <div id="countdown">Cargando...</div>
   <div class="body-content">
     <div id="bloqueoHora"><h2 id="tituloBloqueo">⏰ ¡Concurso Terminado!</h2><p id="textoBloqueo" style="font-weight:normal"></p></div>
-    <div id="alreadyPlayed">🔒 Ya jugaste esta misión.<br>Solo tienes 1 oportunidad por participante.</div>
     <div id="welcome">
       <p>¡Bienvenido a la misión secreta!</p>
       <p style="color:#666;font-size:14px">Ingresa tu nombre para comenzar:</p>
@@ -92,25 +94,34 @@ button:hover:not(:disabled) { transform: scale(1.03); }
       <p>¿Ya sabes quién es?<br>Si necesitas más ayuda, pide otra pista:</p>
       <button class="hint-btn" id="hintBtn" onclick="askForClue()">💡 NECESITO OTRA PISTA (-20 PUNTOS)</button>
       <button class="finish-btn" id="finishBtn" onclick="showGuessBox()">✅ ¡YA SÉ QUIÉN ES! TERMINAR MISIÓN</button>
-      <div id="guessSection">
-        <p style="font-size:19px; font-weight:bold; color:#0F1E3D;">🕵️‍♂️ ¿Quién crees que es?</p>
-        <p>Escribe el nombre del Mystery Teammate:</p>
-        <input id="guessName" placeholder="Escribe el nombre aquí...">
-        <br>
-        <button class="confirm-btn" onclick="finishGame()">CONFIRMAR MI RESPUESTA ✅</button>
-        <p style="font-size:12px; color:#666;">Tu puntaje se guardará automáticamente en el ranking del Día 8.</p>
-      </div>
       <div id="message">¡Buena suerte, agente!</div>
     </div>
     <div id="ranking">
       <h3><span class="live-dot"></span>🏆 RANKING EN VIVO - DÍA 8</h3>
       <div id="ganadoresFull" style="text-align:center;color:#888;font-size:13px;padding:15px;">Cargando ranking...</div>
     </div>
-    <div class="footer">❤️ La Valeta Advent Calendar 2026<br><br><a href="https://johnpierreb-lgtm.github.io/lavaleta-advent-calendar1/">Back to Advent Calendar 🎄</a></div>
+    <div class="footer" id="footer">❤️ La Valeta Advent Calendar 2026<br><br><a href="https://johnpierreb-lgtm.github.io/lavaleta-advent-calendar1/">Back to Advent Calendar 🎄</a></div>
   </div>
 </div>
+
+<!-- VENTANA SEPARADA PARA ADIVINAR -->
+<div class="modal-overlay" id="guessModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div style="font-size:30px">🕵️‍♂️</div>
+      <h2>¿QUIÉN ES EL MYSTERY TEAMMATE?</h2>
+      <p>Escribe el nombre y confirma tu respuesta</p>
+    </div>
+    <div class="modal-body">
+      <p style="color:#666;font-size:14px">Esta es tu única oportunidad. Si aciertas, ganas tu puntaje. Si fallas, quedas en 0.</p>
+      <input id="guessName" placeholder="Escribe el nombre aquí..." style="max-width:100%">
+      <button class="confirm-btn" onclick="finishGame()">CONFIRMAR MI RESPUESTA ✅</button>
+      <p style="font-size:12px; color:#666; margin-top:10px">Tu puntaje se guardará automáticamente en el ranking del Día 8.</p>
+    </div>
+  </div>
+</div>
+
 <script>
-// ===== COPOS DE NIEVE DE LA IMAGEN =====
 (function(){
   const cont = document.getElementById('nieve');
   const copos = ['❄','❅','❆'];
@@ -128,7 +139,7 @@ button:hover:not(:disabled) { transform: scale(1.03); }
   }
 })();
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
-const MODO_TEST = true;
+const MODO_TEST = false;
 const PARAMS = new URLSearchParams(location.search);
 const SIMULAR_CIERRE = PARAMS.get('ver') === 'cerrado';
 if(PARAMS.get('reset') === '1'){
@@ -178,20 +189,13 @@ async function enviarASheet(payload){
     const url = SCRIPT_URL + '?action=save&concurso=dia8&nombre=' + encodeURIComponent(payload.nombre) + '&puntaje=' + encodeURIComponent(payload.puntaje) + '&guess=' + encodeURIComponent(payload.guess || "") + '&fecha=' + encodeURIComponent(payload.fecha) + '&t=' + Date.now();
     const r = await fetch(url);
     const d = await r.json();
-    console.log("Guardado:", d);
     return d;
   }catch(e){ console.log("Error guardar:", e); }
 }
 async function borrarIntento(){
   const name = document.getElementById("playerName").value.trim();
-  if(name.length < 3){
-    alert("Escribe tu nombre arriba primero, para saber qué intento borrar.");
-    document.getElementById("playerName").focus();
-    return;
-  }
-  if(!confirm("¿Seguro que quieres borrar tu intento de " + name + "?\n\nSe borrará de la hoja CONCURSO_DIA8 y podrás jugar de nuevo.")){
-    return;
-  }
+  if(name.length < 3){ alert("Escribe tu nombre arriba primero, para saber qué intento borrar."); document.getElementById("playerName").focus(); return; }
+  if(!confirm("¿Seguro que quieres borrar tu intento de " + name + "?\n\nSe borrará de la hoja CONCURSO_DIA8 y podrás jugar de nuevo.")){ return; }
   try{
     const r = await fetch(SCRIPT_URL + '?action=delete&concurso=dia8&nombre=' + encodeURIComponent(name) + '&t=' + Date.now());
     const d = await r.json();
@@ -238,6 +242,7 @@ function renderClues(){
   list.innerHTML = CLUES.map((c,i)=> i < revealedClues ? `<p>${c}</p>` : `<p class="locked">🔒 Pista ${i+1}: Bloqueada - Pide otra pista para verla</p>`).join("");
 }
 function getScore(){ let s = 100 - (hintsUsed*20); return s<0?0:s; }
+// CAMBIO 1: Al poner nombre se borra todo y solo queda el juego
 async function startGame(){
   if(estadoConcurso()!=='ABIERTO'){ alert('Solo se puede jugar el 8 de Diciembre de 10:00 AM a 11:59 PM'); return; }
   const name = document.getElementById("playerName").value.trim();
@@ -256,7 +261,10 @@ async function startGame(){
   currentPlayer = name;
   document.getElementById("msg1").textContent='¡Vamos!';
   document.getElementById("player").textContent = name;
+  // Se borra todo: inicio, ranking y footer
   document.getElementById("welcome").style.display = "none";
+  document.getElementById("ranking").style.display = "none";
+  document.getElementById("footer").style.display = "none";
   document.getElementById("game").style.display = "block";
   document.getElementById("mysteryImg").src = GRINCH_IMAGE;
   renderClues(); updateZoomOut(); startTimer();
@@ -292,12 +300,14 @@ function loseGame(message, guessText){
   finished = true; clearInterval(timerInterval);
   document.getElementById("hintBtn").disabled = true;
   document.getElementById("finishBtn").disabled = true;
-  document.getElementById("guessSection").style.display = "none";
   document.getElementById("message").innerHTML = message + "<br>Tu respuesta quedó registrada.<br>El resultado se revelará al final del concurso. 🎄";
   const randomImg = getRandomLoseImage();
   showFullImage(randomImg);
   showScore(0);
   endGameSave(0, guessText || "Sin respuesta");
+  // Al terminar, vuelve a mostrar ranking
+  document.getElementById("ranking").style.display = "block";
+  document.getElementById("footer").style.display = "block";
 }
 function timeUp(){ loseGame("⏰ ¡TIEMPO AGOTADO!", "Tiempo agotado"); }
 function askForClue(){
@@ -310,27 +320,30 @@ function askForClue(){
   if (revealedClues >= CLUES.length) {
     document.getElementById("hintBtn").disabled = true;
     document.getElementById("hintBtn").textContent = "✅ YA VISTE LAS 5 PISTAS - ¡AHORA ADIVINA!";
-    document.getElementById("message").innerHTML = `💡 ¡Última pista! Ya no hay más pistas.<br>Debes escribir el nombre AHORA. Si aciertas ganas con 20 puntos, si no, pierdes.`;
-    showGuessBox();
+    document.getElementById("message").innerHTML = `💡 ¡Última pista! Ya no hay más pistas.<br>Debes escribir el nombre AHORA.`;
+    // CAMBIO 2: Al abrir la 5ta pista, abre la ventana separada
+    setTimeout(()=>{ showGuessBox(); }, 600);
   } else {
     document.getElementById("message").innerHTML = `💡 Nueva pista desbloqueada + la imagen hizo zoom out.<br>Pierdes 20 puntos. Tu puntaje: ${getScore()} puntos.`;
   }
 }
+// CAMBIO 2: Ventana separada para adivinar
 function showGuessBox(){
   if (finished) return;
-  document.getElementById("guessSection").style.display = "block";
+  document.getElementById("guessModal").classList.add("show");
   document.getElementById("finishBtn").disabled = true;
-  document.getElementById("finishBtn").textContent = "✍️ ESCRIBE TU RESPUESTA ABAJO 👇";
-  document.getElementById("guessName").focus();
-  document.getElementById("message").textContent = revealedClues >= CLUES.length ? "¡Última oportunidad! Escribe el nombre que crees que es." : "Escribe el nombre que crees que es y confirma.";
+  document.getElementById("finishBtn").textContent = "✍️ ESCRIBE TU RESPUESTA EN LA VENTANA 👆";
+  setTimeout(()=>{ document.getElementById("guessName").focus(); }, 100);
+  document.getElementById("message").textContent = revealedClues >= CLUES.length ? "¡Última oportunidad! Escribe el nombre en la ventana." : "Escribe el nombre que crees que es en la ventana.";
 }
+document.getElementById("guessName").addEventListener("keydown", (e)=>{ if(e.key==="Enter"){ e.preventDefault(); finishGame(); } });
 function finishGame(){
   if (finished) return;
   const guess = document.getElementById("guessName").value.trim();
   if (!guess) { alert("¡Escribe el nombre que crees que es antes de confirmar!"); return; }
   finished = true; clearInterval(timerInterval);
+  document.getElementById("guessModal").classList.remove("show");
   document.getElementById("hintBtn").disabled = true;
-  document.getElementById("guessSection").style.display = "none";
   const isCorrect = normalizeName(guess) === normalizeName(CORRECT_NAME);
   if (isCorrect) {
     let score = getScore();
@@ -345,6 +358,9 @@ function finishGame(){
     showScore(0);
     endGameSave(0, guess);
   }
+  // CAMBIO 3: Al terminar vuelve a mostrar ranking y footer
+  document.getElementById("ranking").style.display = "block";
+  document.getElementById("footer").style.display = "block";
 }
 async function endGameSave(score, guess){
   localStorage.setItem('dia8_terminado', currentPlayer);
