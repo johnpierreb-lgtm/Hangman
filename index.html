@@ -16,6 +16,7 @@ button:hover:not(:disabled) { transform: scale(1.06); }
 .hint-btn { background: #fff; color: #183b36; font-size: 17px; padding: 16px; width: 100%; max-width: 420px; }
 .finish-btn { background: #2ecc71; color: #fff; font-size: 18px; padding: 16px; width: 100%; max-width: 420px; margin-top: 12px; }
 .confirm-btn { background: #ffd879; color: #183b36; font-size: 17px; padding: 14px 20px; width: 100%; max-width: 420px; margin-top: 10px; }
+.delete-btn { background: transparent; color: #ff8a8a; font-size: 13px; padding: 10px; margin-top: 8px; text-decoration: underline; }
 #countdown { background: #1E7A4C; color: #fff; text-align: center; padding: 10px; font-weight: 800; font-size: 14px; border-radius: 10px; margin-bottom: 12px; }
 #bloqueoHora { display: none; background: #ff5252; color: white; padding: 18px; border-radius: 14px; font-weight: bold; margin: 15px 0; }
 #alreadyPlayed { display: none; background: #ff5252; color: white; padding: 14px; border-radius: 12px; font-weight: bold; margin: 15px 0; }
@@ -54,23 +55,18 @@ a { color: #ffd879; }
   <h1>THE MYSTERY TEAMMATE</h1>
   <p>Can you discover who your teammate is? - Día 8</p>
   <div id="countdown">Cargando...</div>
-
-  <div id="bloqueoHora">
-    <h2 id="tituloBloqueo">⏰ ¡Concurso Terminado!</h2>
-    <p id="textoBloqueo" style="font-weight:normal"></p>
-  </div>
-
+  <div id="bloqueoHora"><h2 id="tituloBloqueo">⏰ ¡Concurso Terminado!</h2><p id="textoBloqueo" style="font-weight:normal"></p></div>
   <div id="alreadyPlayed">🔒 Ya jugaste esta misión.<br>Solo tienes 1 oportunidad por participante.</div>
-
   <div id="welcome">
     <p>¡Bienvenido a la misión secreta!</p>
     <p>Ingresa tu nombre para comenzar:</p>
     <input id="playerName" placeholder="Tu nombre como aparece en Teams"><br>
     <button class="primary" onclick="startGame()">START GAME 🎮</button>
+    <br>
+    <button class="delete-btn" onclick="borrarIntento()">🗑️ Borrar mi intento y jugar de nuevo</button>
     <p style="font-size:13px; color:#ddd;">⏱️ 1 minuto. Solo 1 oportunidad.<br>Cada pista hace zoom out y te quita 20 puntos.<br>Si llegas a la 5ta pista, debes adivinar obligatoriamente.<br>📅 Solo 8 de Diciembre - 10:00 AM a 11:59 PM</p>
     <p id="msg1" style="color:#ff8a8a; font-weight:700; text-align:center;"></p>
   </div>
-
   <div id="game">
     <p>Agente: <strong id="player"></strong></p>
     <div id="timerBox">⏱️ Tiempo: 01:00</div>
@@ -91,22 +87,17 @@ a { color: #ffd879; }
     </div>
     <div id="message">¡Buena suerte, agente!</div>
   </div>
-
   <div id="ranking">
     <h3><span class="live-dot"></span>🏆 RANKING EN VIVO - DÍA 8</h3>
     <div id="ganadoresFull" style="text-align:center;color:#ccc;font-size:13px;padding:15px;">Cargando ranking...</div>
   </div>
   <div class="footer">❤️ La Valeta Advent Calendar 2026<br><br><a href="https://johnpierreb-lgtm.github.io/lavaleta-advent-calendar1/">Back to Advent Calendar 🎄</a></div>
 </div>
-
 <script>
-// ===== SCRIPT DÍA 6 COPIADO Y ARREGLADO PARA DÍA 8 =====
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
-// PARA PROBAR HOY cambia a true, cuando ya funcione lo vuelves a false
-const MODO_TEST = true;
+const MODO_TEST = false;
 const PARAMS = new URLSearchParams(location.search);
 const SIMULAR_CIERRE = PARAMS.get('ver') === 'cerrado';
-// Para probar: agrega ?reset=1 a la URL para borrar tu bloqueo
 if(PARAMS.get('reset') === '1'){
   localStorage.removeItem('dia8_bloqueado');
   localStorage.removeItem('dia8_terminado');
@@ -149,8 +140,6 @@ function actualizarCountdown(){
 }
 actualizarCountdown();
 setInterval(actualizarCountdown, 1000);
-
-// ===== FUNCIÓN QUE SÍ GUARDA - ARREGLADA =====
 async function enviarASheet(payload){
   try{
     const url = SCRIPT_URL + '?action=save&concurso=dia8&nombre=' + encodeURIComponent(payload.nombre) + '&puntaje=' + encodeURIComponent(payload.puntaje) + '&guess=' + encodeURIComponent(payload.guess || "") + '&fecha=' + encodeURIComponent(payload.fecha) + '&t=' + Date.now();
@@ -160,8 +149,39 @@ async function enviarASheet(payload){
     return d;
   }catch(e){ console.log("Error guardar:", e); }
 }
-
-// ===== JUEGO MYSTERY TEAMMATE DÍA 8 =====
+async function borrarIntento(){
+  const name = document.getElementById("playerName").value.trim();
+  if(name.length < 3){
+    alert("Escribe tu nombre arriba primero, para saber qué intento borrar.");
+    document.getElementById("playerName").focus();
+    return;
+  }
+  if(!confirm("¿Seguro que quieres borrar tu intento de " + name + "?\n\nSe borrará de la hoja CONCURSO_DIA8 y podrás jugar de nuevo.")){
+    return;
+  }
+  try{
+    const r = await fetch(SCRIPT_URL + '?action=delete&concurso=dia8&nombre=' + encodeURIComponent(name) + '&t=' + Date.now());
+    const d = await r.json();
+    if(d.ok){
+      localStorage.removeItem('dia8_terminado');
+      localStorage.removeItem('dia8_bloqueado');
+      localStorage.removeItem('dia8_progreso');
+      alert("✅ Intento de " + name + " borrado. Ya puedes jugar de nuevo.");
+      document.getElementById("msg1").textContent = "Intento borrado. Ya puedes jugar de nuevo.";
+      loadRanking();
+    } else {
+      localStorage.removeItem('dia8_terminado');
+      localStorage.removeItem('dia8_bloqueado');
+      localStorage.removeItem('dia8_progreso');
+      alert("No se encontró " + name + " en la hoja, pero igual te desbloqueé en este celular. Ya puedes jugar.");
+    }
+  }catch(e){
+    localStorage.removeItem('dia8_terminado');
+    localStorage.removeItem('dia8_bloqueado');
+    localStorage.removeItem('dia8_progreso');
+    alert("No se pudo conectar al Sheet, pero te desbloqueé en este celular. Intenta de nuevo.");
+  }
+}
 const CLUES = [
   "🛼 Pista 1: Le gusta patinar",
   "🦇 Pista 2: Comer murciélago",
@@ -175,20 +195,16 @@ const LOSE_MESSAGE = "💚 Esa no era la respuesta... ¡Inténtalo la próxima v
 const WIN_IMAGE = "gano.jpg";
 const GRINCH_IMAGE = "grinch.jpg";
 const LOSE_IMAGES = ["pista1.jpg", "pista2.jpg", "pista3.jpg", "pista4.jpg"];
-
 let finished = false, hintsUsed = 0, timeLeft = 60, timerInterval = null;
 let revealedClues = 1;
 let currentPlayer = "";
-let currentGuess = "";
 let yaGuardado = false;
-
 function normalizeName(n){ return n.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," "); }
 function renderClues(){
   const list = document.getElementById("cluesList");
   list.innerHTML = CLUES.map((c,i)=> i < revealedClues ? `<p>${c}</p>` : `<p class="locked">🔒 Pista ${i+1}: Bloqueada - Pide otra pista para verla</p>`).join("");
 }
 function getScore(){ let s = 100 - (hintsUsed*20); return s<0?0:s; }
-
 async function startGame(){
   if(estadoConcurso()!=='ABIERTO'){ alert('Solo se puede jugar el 8 de Diciembre de 10:00 AM a 11:59 PM'); return; }
   const name = document.getElementById("playerName").value.trim();
@@ -199,15 +215,11 @@ async function startGame(){
   }
   document.getElementById("msg1").textContent='Verificando...';
   try{
-    const controller = new AbortController();
-    const timeout = setTimeout(()=>controller.abort(), 3000);
-    const r = await fetch(SCRIPT_URL + '?concurso=dia8&check='+encodeURIComponent(name)+'&t='+Date.now(), {signal: controller.signal});
-    clearTimeout(timeout);
+    const r = await fetch(SCRIPT_URL + '?concurso=dia8&check='+encodeURIComponent(name)+'&t='+Date.now());
     const d = await r.json();
     if(d.existe){ document.getElementById("msg1").textContent='❌ Este nombre ya participó. Solo 1 vez.'; return; }
     if(d.no_abre || d.cerrado){ document.getElementById("msg1").textContent='⏰ Fuera de horario: Solo 8 Dic 10 AM a 11:59 PM.'; return; }
   }catch(e){ console.log('Verificación falló, se deja jugar igual'); }
-
   currentPlayer = name;
   document.getElementById("msg1").textContent='¡Vamos!';
   document.getElementById("player").textContent = name;
@@ -216,7 +228,6 @@ async function startGame(){
   document.getElementById("mysteryImg").src = GRINCH_IMAGE;
   renderClues(); updateZoomOut(); startTimer();
   localStorage.setItem('dia8_bloqueado', name);
-  // Guarda INICIO - aparece en el Sheet como JUGANDO
   fetch(SCRIPT_URL + '?action=save&tipoConcurso=DIA8_INICIO&concurso=dia8&nombre=' + encodeURIComponent(name) + '&puntaje=0&t=' + Date.now()).catch(()=>{});
 }
 function startTimer(){
@@ -287,7 +298,6 @@ function finishGame(){
   finished = true; clearInterval(timerInterval);
   document.getElementById("hintBtn").disabled = true;
   document.getElementById("guessSection").style.display = "none";
-  currentGuess = guess;
   const isCorrect = normalizeName(guess) === normalizeName(CORRECT_NAME);
   if (isCorrect) {
     let score = getScore();
@@ -313,10 +323,7 @@ async function endGameSave(score, guess){
 }
 async function loadRanking(){
   try{
-    const controller = new AbortController();
-    const timeout = setTimeout(()=>controller.abort(), 4000);
-    const r=await fetch(SCRIPT_URL+'?concurso=dia8&t='+Date.now(), {signal: controller.signal});
-    clearTimeout(timeout);
+    const r=await fetch(SCRIPT_URL+'?concurso=dia8&t='+Date.now());
     let data=await r.json(); if(data.data) data=data.data;
     if(!Array.isArray(data)) return;
     const todos = data.filter(x=>x.nombre||x.Nombre).sort((a,b)=>(b.puntaje ?? b.Puntaje ?? 0)-(a.puntaje ?? a.Puntaje ?? 0));
