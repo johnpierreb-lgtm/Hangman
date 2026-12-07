@@ -104,17 +104,32 @@ button:hover:not(:disabled) { transform: scale(1.06); }
   border-bottom: none;
 }
 
-#hangman {
-  width: 180px;
-  height: 190px;
-  margin: 10px auto;
+/* === GRINCH COMO AHORCADO === */
+#grinch-container {
+  width: 220px;
+  height: 220px;
+  margin: 10px auto 5px auto;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 3px solid #ffd879;
+  background: #000;
 }
 
-#hangman line, #hangman circle {
-  stroke: #ffd879;
-  stroke-width: 4;
-  fill: none;
-  stroke-linecap: round;
+#grinchImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.05;
+  filter: blur(15px) grayscale(1);
+  transform: scale(1.2);
+  transition: 0.4s;
+}
+
+#grinchText {
+  margin: 8px 0 15px 0;
+  font-size: 14px;
+  color: #ffd879;
+  font-weight: bold;
 }
 
 .keyboard {
@@ -173,6 +188,7 @@ a { color: #ffd879; }
   .letter-box { width: 27px; }
   .keyboard { gap: 5px; }
   .keyboard button { width: 32px; height: 36px; }
+  #grinch-container { width: 190px; height: 190px; }
 }
 </style>
 </head>
@@ -206,19 +222,11 @@ a { color: #ffd879; }
       <div id="cluesList"></div>
     </div>
 
-    <svg id="hangman" viewBox="0 0 180 190">
-      <line x1="20" y1="175" x2="150" y2="175"/>
-      <line x1="55" y1="175" x2="55" y2="15"/>
-      <line x1="55" y1="15" x2="125" y2="15"/>
-      <line x1="125" y1="15" x2="125" y2="38"/>
-
-      <circle class="part" cx="125" cy="55" r="17" opacity="0"/>
-      <line class="part" x1="125" y1="72" x2="125" y2="120" opacity="0"/>
-      <line class="part" x1="125" y1="85" x2="100" y2="105" opacity="0"/>
-      <line class="part" x1="125" y1="85" x2="150" y2="105" opacity="0"/>
-      <line class="part" x1="125" y1="120" x2="103" y2="150" opacity="0"/>
-      <line class="part" x1="125" y1="120" x2="147" y2="150" opacity="0"/>
-    </svg>
+    <!-- GRINCH EN VEZ DE AHORCADO -->
+    <div id="grinch-container">
+      <img id="grinchImg" src="grinch.jpg" alt="Grinch">
+    </div>
+    <p id="grinchText">😶 El Grinch está escondido...</p>
 
     <p>Guess the mystery name!</p>
 
@@ -258,17 +266,15 @@ a { color: #ffd879; }
 // NOMBRE DEL MYSTERY TEAMMATE
 const ANSWER = "ROBERT CAYCHO";
 
-// 👇 AQUÍ AÑADES / CAMBIAS LAS PISTAS - Solo cambia el texto entre comillas
+// 👇 AQUÍ AÑADES / CAMBIAS LAS PISTAS
 const CLUES = [
   "🎯 Pista 1: Siempre está dispuesto a ayudar al equipo.",
   "🤝 Pista 2: Es una persona que demuestra Team Work.",
   "⭐ Pista 3: Su presencia hace la diferencia en el equipo.",
-  // "💡 Pista 4: Añade aquí tu pista 4 si quieres",
-  // "🎄 Pista 5: Añade aquí tu pista 5 si quieres",
 ];
 
 // ======================================
-// MODO TEST - Se activa con ?test=1 en el link
+// MODO TEST - Se activa con ?test=1
 // Ejemplo: tu-pagina.html?test=1
 // ======================================
 const params = new URLSearchParams(window.location.search);
@@ -282,7 +288,6 @@ if (TEST_MODE) {
 }
 
 function revealAnswer() {
-  // En modo test, revela todas las letras
   [...ANSWER].forEach(l => { if (l !== " " && !guessed.includes(l)) guessed.push(l); });
   updateWord();
 }
@@ -342,7 +347,6 @@ function updateWord() {
     wordContainer.appendChild(box);
   });
 
-  // Ganar: todas las letras sin contar el espacio
   const lettersToGuess = [...ANSWER].filter(l => l !== " ");
   if (lettersToGuess.every(letter => guessed.includes(letter))) {
     finishGame(true);
@@ -361,8 +365,26 @@ function guessLetter(letter) {
     mistakes++;
     document.getElementById("mistakes").textContent = mistakes;
 
-    const parts = document.querySelectorAll(".part");
-    parts[mistakes - 1].setAttribute("opacity", "1");
+    // === EL GRINCH APARECE POCO A POCO ===
+    const grinch = document.getElementById("grinchImg");
+    const text = document.getElementById("grinchText");
+    
+    const stages = [
+      "😶 El Grinch está escondido...",
+      "👀 El Grinch te está mirando...",
+      "😒 El Grinch se está molestando...",
+      "😤 El Grinch ya se enojó...",
+      "😡 ¡El Grinch está furioso!",
+      "😱 ¡Casi te atrapa!",
+      "💚 ¡EL GRINCH TE ATRAPÓ! ¡Perdiste!"
+    ];
+    
+    if (grinch) {
+      grinch.style.opacity = 0.05 + (mistakes * 0.16);
+      grinch.style.filter = `blur(${15 - mistakes * 2.5}px) grayscale(${1 - mistakes * 0.16})`;
+      grinch.style.transform = `scale(${1.2 - mistakes * 0.03})`;
+    }
+    if (text) text.textContent = stages[mistakes];
   }
 
   updateWord();
@@ -381,6 +403,9 @@ function finishGame(won) {
     message.innerHTML =
       "🎉 ¡MISSION COMPLETED! 🎉<br>" +
       "¡Excelente trabajo, agente! Has descubierto al Mystery Teammate: " + ANSWER;
+    document.getElementById("grinchText").textContent = "🎄 ¡El Grinch se hizo bueno! ¡Ganaste!";
+    const grinch = document.getElementById("grinchImg");
+    if (grinch) { grinch.style.opacity = 1; grinch.style.filter = "none"; grinch.style.transform = "scale(1)"; }
   } else {
     message.innerHTML =
       "😱 ¡MISSION FAILED!<br>" +
