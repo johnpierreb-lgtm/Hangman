@@ -128,7 +128,7 @@ button:hover:not(:disabled) { transform: scale(1.03); }
   }
 })();
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
-const MODO_TEST = false;
+const MODO_TEST = true;
 const PARAMS = new URLSearchParams(location.search);
 const SIMULAR_CIERRE = PARAMS.get('ver') === 'cerrado';
 if(PARAMS.get('reset') === '1'){
