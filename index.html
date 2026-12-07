@@ -51,15 +51,12 @@ a { color: #ffd879; }
   <div style="font-size:45px">🕵️‍♂️🎄</div>
   <h1>THE MYSTERY TEAMMATE</h1>
   <p>Can you discover who your teammate is? - Día 8</p>
-  <p style="background:rgba(255,216,121,.15); border:1px solid #ffd879; border-radius:10px; padding:10px; font-size:14px;">📅 <strong>Solo Día 8</strong><br>🕙 Abre: 8 Dic 10:00 AM<br>🌙 Cierra: 8 Dic 11:59 PM<br><span style="font-size:12px; color:#ddd;">Hora de Lima, Perú</span></p>
-
-  <!-- MENSAJE CUANDO ESTÁ CERRADO / AÚN NO ABRE -->
+  <p style="background:rgba(255,216,121,.15); border:1px solid #ffd879; border-radius:10px; padding:10px; font-size:14px;">📅 <strong>VERSIÓN PRUEBA - HOY 7 DIC</strong><br>🕙 Abierto hoy para probar<br><span style="font-size:12px; color:#ddd;">Versión final: 8 Dic 10:00 AM - 11:59 PM Hora Lima</span></p>
   <div id="closedBox">
     <div id="closedTitle">⏳ El concurso aún no abre</div>
     <div id="closedText"></div>
     <div id="countdown"></div>
   </div>
-
   <div id="alreadyPlayed">🔒 Ya jugaste esta misión.<br>Solo tienes 1 oportunidad por participante.<br>El resultado se revelará al final del concurso. 🎄</div>
   <div id="welcome">
     <p>¡Bienvenido a la misión secreta!</p>
@@ -97,9 +94,12 @@ a { color: #ffd879; }
 <script>
 const SHEET_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
 
-// 👇 HORARIO DEL CONCURSO - DÍA 8 - HORA LIMA (UTC-5)
-const CONTEST_START = new Date("2026-12-08T10:00:00-05:00");
-const CONTEST_END = new Date("2026-12-08T23:59:59-05:00");
+// 👇👇👇 PARA PROBAR HOY 7 DIC - ABIERTO TODO EL DÍA
+const CONTEST_START = new Date("2026-12-07T00:00:00-05:00");
+const CONTEST_END = new Date("2026-12-07T23:59:59-05:00");
+// 👆👆👆 CUANDO YA PROBASTE, CAMBIA A ESTO PARA LA VERSIÓN FINAL:
+// const CONTEST_START = new Date("2026-12-08T10:00:00-05:00");
+// const CONTEST_END = new Date("2026-12-08T23:59:59-05:00");
 
 function isContestOpen() {
   const now = new Date();
@@ -114,7 +114,6 @@ function updateContestStatus() {
   const countdown = document.getElementById("countdown");
   if (isContestOpen()) {
     closedBox.style.display = "none";
-    // Si ya jugó, mostrar ya jugó, si no, mostrar bienvenida
     if (localStorage.getItem("mystery_played_DIA8") === "1") {
       welcome.style.display = "none";
       document.getElementById("alreadyPlayed").style.display = "block";
@@ -124,14 +123,13 @@ function updateContestStatus() {
     }
     return;
   }
-  // Fuera de horario -> bloquear juego
   welcome.style.display = "none";
   document.getElementById("game").style.display = "none";
   document.getElementById("alreadyPlayed").style.display = "none";
   closedBox.style.display = "block";
   if (now < CONTEST_START) {
     title.textContent = "⏳ El concurso del Día 8 aún no abre";
-    text.textContent = "Abre el 8 de diciembre a las 10:00 AM (Hora Lima). Vuelve en ese horario.";
+    text.textContent = "Abre el 8 de diciembre a las 10:00 AM (Hora Lima).";
     const diff = CONTEST_START - now;
     const h = Math.floor(diff / 3600000);
     const m = Math.floor((diff % 3600000) / 60000);
@@ -145,7 +143,6 @@ function updateContestStatus() {
 }
 updateContestStatus();
 setInterval(updateContestStatus, 1000);
-
 const CLUES = [
   "🛼 Pista 1: Le gusta patinar",
   "🦇 Pista 2: Comer murciélago",
