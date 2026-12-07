@@ -16,8 +16,8 @@ button:hover:not(:disabled) { transform: scale(1.06); }
 .hint-btn { background: #fff; color: #183b36; font-size: 17px; padding: 16px; width: 100%; max-width: 420px; }
 .finish-btn { background: #2ecc71; color: #fff; font-size: 18px; padding: 16px; width: 100%; max-width: 420px; margin-top: 12px; }
 .confirm-btn { background: #ffd879; color: #183b36; font-size: 17px; padding: 14px 20px; width: 100%; max-width: 420px; margin-top: 10px; }
-#closedBox { display: none; background: #ff5252; color: white; padding: 18px; border-radius: 14px; font-weight: bold; margin: 15px 0; font-size: 16px; }
-#countdown { font-size: 22px; color: #ffd879; margin-top: 8px; }
+#countdown { background: #1E7A4C; color: #fff; text-align: center; padding: 10px; font-weight: 800; font-size: 14px; border-radius: 10px; margin-bottom: 12px; }
+#bloqueoHora { display: none; background: #ff5252; color: white; padding: 18px; border-radius: 14px; font-weight: bold; margin: 15px 0; }
 #alreadyPlayed { display: none; background: #ff5252; color: white; padding: 14px; border-radius: 12px; font-weight: bold; margin: 15px 0; }
 #game { display: none; }
 #timerBox { background: #ff5252; color: white; font-size: 22px; font-weight: bold; padding: 10px; border-radius: 12px; margin: 10px 0; }
@@ -36,11 +36,13 @@ button:hover:not(:disabled) { transform: scale(1.06); }
 #message { min-height: 55px; font-size: 18px; font-weight: bold; color: #ffd879; margin: 15px 0; }
 #ranking { margin-top: 25px; background: rgba(0,0,0,.25); border-radius: 14px; padding: 15px; text-align: left; }
 #ranking h3 { margin: 0 0 10px 0; color: #ffd879; text-align: center; }
-#ranking table { width: 100%; border-collapse: collapse; font-size: 14px; }
-#ranking th { color: #ffd879; border-bottom: 1px solid rgba(255,255,255,.3); padding: 6px; text-align: left; }
-#ranking td { padding: 6px; border-bottom: 1px solid rgba(255,255,255,.1); }
-#ranking .me { background: rgba(255,216,121,.2); font-weight: bold; }
-#ranking .empty { text-align: center; color: #ccc; padding: 12px; }
+.leader { padding: 10px; border-bottom: 1px solid rgba(255,255,255,.15); display: flex; justify-content: space-between; }
+.leader b { color: #ffd879; }
+.leader.top1 { background: rgba(255,216,121,.25); border: 2px solid #ffd879; border-radius: 12px; margin-bottom: 8px; }
+.leader.top2 { background: rgba(46,204,113,.2); border: 1px solid #2ecc71; border-radius: 12px; margin-bottom: 8px; }
+.leader.top3 { background: rgba(255,255,255,.1); border: 1px solid #999; border-radius: 12px; margin-bottom: 8px; }
+.live-dot { display: inline-block; width: 10px; height: 10px; background: #1E7A4C; border-radius: 50%; margin-right: 5px; animation: parpadeo 1s infinite; }
+@keyframes parpadeo { 0%,100%{opacity:1} 50%{opacity:.3} }
 .footer { margin-top: 25px; font-size: 13px; color: #ddd; }
 a { color: #ffd879; }
 @media(max-width:400px){ h1{font-size:24px;} #mystery-container{width:190px;height:190px;} }
@@ -51,20 +53,24 @@ a { color: #ffd879; }
   <div style="font-size:45px">🕵️‍♂️🎄</div>
   <h1>THE MYSTERY TEAMMATE</h1>
   <p>Can you discover who your teammate is? - Día 8</p>
-  <p style="background:rgba(255,216,121,.15); border:1px solid #ffd879; border-radius:10px; padding:10px; font-size:14px;">📅 <strong>VERSIÓN PRUEBA - HOY 7 DIC</strong><br>🕙 Abierto hoy para probar<br><span style="font-size:12px; color:#ddd;">Versión final: 8 Dic 10:00 AM - 11:59 PM Hora Lima</span></p>
-  <div id="closedBox">
-    <div id="closedTitle">⏳ El concurso aún no abre</div>
-    <div id="closedText"></div>
-    <div id="countdown"></div>
+  <div id="countdown">Cargando...</div>
+
+  <div id="bloqueoHora">
+    <h2 id="tituloBloqueo">⏰ ¡Concurso Terminado!</h2>
+    <p id="textoBloqueo" style="font-weight:normal"></p>
   </div>
-  <div id="alreadyPlayed">🔒 Ya jugaste esta misión.<br>Solo tienes 1 oportunidad por participante.<br>El resultado se revelará al final del concurso. 🎄</div>
+
+  <div id="alreadyPlayed">🔒 Ya jugaste esta misión.<br>Solo tienes 1 oportunidad por participante.</div>
+
   <div id="welcome">
     <p>¡Bienvenido a la misión secreta!</p>
     <p>Ingresa tu nombre para comenzar:</p>
     <input id="playerName" placeholder="Tu nombre como aparece en Teams"><br>
     <button class="primary" onclick="startGame()">START GAME 🎮</button>
-    <p style="font-size:13px; color:#ddd;">⏱️ 1 minuto. Solo 1 oportunidad.<br>Cada pista hace zoom out a la imagen y te quita 20 puntos.<br>Si llegas a la 5ta pista, debes adivinar obligatoriamente.</p>
+    <p style="font-size:13px; color:#ddd;">⏱️ 1 minuto. Solo 1 oportunidad.<br>Cada pista hace zoom out y te quita 20 puntos.<br>Si llegas a la 5ta pista, debes adivinar obligatoriamente.<br>📅 Solo 8 de Diciembre - 10:00 AM a 11:59 PM</p>
+    <p id="msg1" style="color:#ff8a8a; font-weight:700; text-align:center;"></p>
   </div>
+
   <div id="game">
     <p>Agente: <strong id="player"></strong></p>
     <div id="timerBox">⏱️ Tiempo: 01:00</div>
@@ -85,64 +91,77 @@ a { color: #ffd879; }
     </div>
     <div id="message">¡Buena suerte, agente!</div>
   </div>
+
   <div id="ranking">
-    <h3>🏆 RANKING EN VIVO - DÍA 8</h3>
-    <div id="rankingContent"><div class="empty">Cargando ranking... ⏳</div></div>
+    <h3><span class="live-dot"></span>🏆 RANKING EN VIVO - DÍA 8</h3>
+    <div id="ganadoresFull" style="text-align:center;color:#ccc;font-size:13px;padding:15px;">Cargando ranking...</div>
   </div>
   <div class="footer">❤️ La Valeta Advent Calendar 2026<br><br><a href="https://johnpierreb-lgtm.github.io/lavaleta-advent-calendar1/">Back to Advent Calendar 🎄</a></div>
 </div>
+
 <script>
-const SHEET_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
-
-// 👇👇👇 PARA PROBAR HOY 7 DIC - ABIERTO TODO EL DÍA
-const CONTEST_START = new Date("2026-12-07T00:00:00-05:00");
-const CONTEST_END = new Date("2026-12-07T23:59:59-05:00");
-// 👆👆👆 CUANDO YA PROBASTE, CAMBIA A ESTO PARA LA VERSIÓN FINAL:
-// const CONTEST_START = new Date("2026-12-08T10:00:00-05:00");
-// const CONTEST_END = new Date("2026-12-08T23:59:59-05:00");
-
-function isContestOpen() {
-  const now = new Date();
-  return now >= CONTEST_START && now <= CONTEST_END;
+// ===== SCRIPT DÍA 6 COPIADO Y ARREGLADO PARA DÍA 8 =====
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
+// PARA PROBAR HOY cambia a true, cuando ya funcione lo vuelves a false
+const MODO_TEST = false;
+const PARAMS = new URLSearchParams(location.search);
+const SIMULAR_CIERRE = PARAMS.get('ver') === 'cerrado';
+// Para probar: agrega ?reset=1 a la URL para borrar tu bloqueo
+if(PARAMS.get('reset') === '1'){
+  localStorage.removeItem('dia8_bloqueado');
+  localStorage.removeItem('dia8_terminado');
+  localStorage.removeItem('dia8_progreso');
 }
-function updateContestStatus() {
-  const now = new Date();
-  const closedBox = document.getElementById("closedBox");
-  const welcome = document.getElementById("welcome");
-  const title = document.getElementById("closedTitle");
-  const text = document.getElementById("closedText");
-  const countdown = document.getElementById("countdown");
-  if (isContestOpen()) {
-    closedBox.style.display = "none";
-    if (localStorage.getItem("mystery_played_DIA8") === "1") {
-      welcome.style.display = "none";
-      document.getElementById("alreadyPlayed").style.display = "block";
+function horaPeru(){ return new Date(new Date().toLocaleString('en-US',{timeZone:'America/Lima'})); }
+function estadoConcurso(){
+  if(SIMULAR_CIERRE) return 'CERRADO';
+  if(MODO_TEST) return 'ABIERTO';
+  const h = horaPeru();
+  const esDia8 = (h.getDate()===8 && h.getMonth()===11);
+  if(esDia8 && h.getHours() >= 10) return 'ABIERTO';
+  if(h < new Date(h.getFullYear(),11,8,10,0,0)) return 'NO_ABRE';
+  return 'CERRADO';
+}
+function actualizarCountdown(){
+  try{
+    const estado = estadoConcurso();
+    const el = document.getElementById('countdown');
+    if(!el) return;
+    if(estado==='ABIERTO'){
+      if(MODO_TEST){ el.textContent = '🧪 MODO TEST - Abierto para probar'; }
+      else { const h = horaPeru(); el.textContent = `⏰ Cierra hoy a las 11:59 PM - Falta ${23-h.getHours()}h ${59-h.getMinutes()}m ${59-h.getSeconds()}s`; }
+      document.getElementById('welcome').style.display='block';
+      document.getElementById('bloqueoHora').style.display='none';
+    } else if(estado==='NO_ABRE'){
+      el.textContent = '🔒 Abre el 8 de Diciembre 10:00 AM - Hasta las 11:59 PM';
+      document.getElementById('welcome').style.display='none';
+      document.getElementById('bloqueoHora').style.display='block';
+      document.getElementById('tituloBloqueo').textContent='🔒 Aún no abre';
+      document.getElementById('textoBloqueo').textContent='El concurso abre solo el 8 de Diciembre de 10:00 AM a 11:59 PM.';
     } else {
-      welcome.style.display = "block";
-      document.getElementById("alreadyPlayed").style.display = "none";
+      el.textContent = '⏰ CONCURSO CERRADO - 8 Dic 11:59 PM';
+      document.getElementById('welcome').style.display='none';
+      document.getElementById('bloqueoHora').style.display='block';
+      document.getElementById('tituloBloqueo').textContent='⏰ ¡Concurso Terminado!';
+      document.getElementById('textoBloqueo').textContent='El concurso cerró el 8 de Diciembre a las 11:59 PM.';
     }
-    return;
-  }
-  welcome.style.display = "none";
-  document.getElementById("game").style.display = "none";
-  document.getElementById("alreadyPlayed").style.display = "none";
-  closedBox.style.display = "block";
-  if (now < CONTEST_START) {
-    title.textContent = "⏳ El concurso del Día 8 aún no abre";
-    text.textContent = "Abre el 8 de diciembre a las 10:00 AM (Hora Lima).";
-    const diff = CONTEST_START - now;
-    const h = Math.floor(diff / 3600000);
-    const m = Math.floor((diff % 3600000) / 60000);
-    const s = Math.floor((diff % 60000) / 1000);
-    countdown.textContent = "Falta: " + h + "h " + m + "m " + s + "s";
-  } else {
-    title.textContent = "🔒 El concurso del Día 8 ya cerró";
-    text.textContent = "Cerró el 8 de diciembre a las 11:59 PM. Gracias por participar 🎄";
-    countdown.textContent = "";
-  }
+  }catch(e){ console.log(e); }
 }
-updateContestStatus();
-setInterval(updateContestStatus, 1000);
+actualizarCountdown();
+setInterval(actualizarCountdown, 1000);
+
+// ===== FUNCIÓN QUE SÍ GUARDA - ARREGLADA =====
+async function enviarASheet(payload){
+  try{
+    const url = SCRIPT_URL + '?action=save&concurso=dia8&nombre=' + encodeURIComponent(payload.nombre) + '&puntaje=' + encodeURIComponent(payload.puntaje) + '&guess=' + encodeURIComponent(payload.guess || "") + '&fecha=' + encodeURIComponent(payload.fecha) + '&t=' + Date.now();
+    const r = await fetch(url);
+    const d = await r.json();
+    console.log("Guardado:", d);
+    return d;
+  }catch(e){ console.log("Error guardar:", e); }
+}
+
+// ===== JUEGO MYSTERY TEAMMATE DÍA 8 =====
 const CLUES = [
   "🛼 Pista 1: Le gusta patinar",
   "🦇 Pista 2: Comer murciélago",
@@ -156,67 +175,49 @@ const LOSE_MESSAGE = "💚 Esa no era la respuesta... ¡Inténtalo la próxima v
 const WIN_IMAGE = "gano.jpg";
 const GRINCH_IMAGE = "grinch.jpg";
 const LOSE_IMAGES = ["pista1.jpg", "pista2.jpg", "pista3.jpg", "pista4.jpg"];
-function markAsPlayed() { localStorage.setItem("mystery_played_DIA8", "1"); }
+
 let finished = false, hintsUsed = 0, timeLeft = 60, timerInterval = null;
 let revealedClues = 1;
 let currentPlayer = "";
-let globalRanking = [];
+let currentGuess = "";
+let yaGuardado = false;
+
 function normalizeName(n){ return n.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," "); }
 function renderClues(){
   const list = document.getElementById("cluesList");
   list.innerHTML = CLUES.map((c,i)=> i < revealedClues ? `<p>${c}</p>` : `<p class="locked">🔒 Pista ${i+1}: Bloqueada - Pide otra pista para verla</p>`).join("");
 }
-async function loadGlobalRanking(){
-  try {
-    const res = await fetch(SHEET_URL);
-    globalRanking = await res.json();
-    renderRanking();
-  } catch(e) { document.getElementById("rankingContent").innerHTML = `<div class="empty">No se pudo cargar el ranking. Intenta recargar.</div>`; }
-}
-function renderRanking(){
-  const box = document.getElementById("rankingContent");
-  if (!globalRanking.length) { box.innerHTML = `<div class="empty">Aún nadie ha jugado el Día 8.<br>¡Sé el primero! 🎄</div>`; return; }
-  let html = `<table><tr><th>#</th><th>Agente</th><th>Puntos</th><th>¿Acertó?</th></tr>`;
-  globalRanking.forEach((r,i)=>{
-    const medal = i===0 ? "🥇" : i===1 ? "🥈" : i===2 ? "🥉" : (i+1);
-    const isMe = r.player === currentPlayer && currentPlayer !== "";
-    html += `<tr class="${isMe?"me":""}"><td>${medal}</td><td>${r.player}</td><td><strong>${r.score}</strong></td><td>${r.isCorrect?"✅ Sí":"❌ No"}</td></tr>`;
-  });
-  html += `</table>`;
-  box.innerHTML = html;
-}
-async function saveScoreGlobal(player, score, guess, isCorrect){
-  if (!isContestOpen()) { alert("El concurso está cerrado, no se puede guardar."); return; }
-  try {
-    const url = SHEET_URL + "?action=save&player=" + encodeURIComponent(player) + "&score=" + score + "&guess=" + encodeURIComponent(guess) + "&isCorrect=" + (isCorrect ? "1" : "0");
-    await fetch(url);
-    setTimeout(loadGlobalRanking, 1000);
-  } catch(e){}
-}
-loadGlobalRanking();
-setInterval(loadGlobalRanking, 10000);
-function updateZoomOut(){
-  const img = document.getElementById("mysteryImg");
-  const zoomLevels = [3.0, 2.5, 2.0, 1.5, 1.0];
-  img.style.transform = `scale(${zoomLevels[revealedClues-1]})`;
-  img.style.filter = `blur(${Math.max(0, 8 - (revealedClues*1.5))}px) brightness(${0.5 + (revealedClues*0.1)})`;
-}
-function showFullImage(src){
-  const img = document.getElementById("mysteryImg");
-  img.src = src; img.style.transform = "scale(1)"; img.style.filter = "none";
-}
-function getRandomLoseImage(){ return LOSE_IMAGES[Math.floor(Math.random()*LOSE_IMAGES.length)]; }
-function startGame(){
-  if (!isContestOpen()) { alert("El concurso del Día 8 solo está abierto el 8 Dic de 10:00 AM a 11:59 PM."); updateContestStatus(); return; }
+function getScore(){ let s = 100 - (hintsUsed*20); return s<0?0:s; }
+
+async function startGame(){
+  if(estadoConcurso()!=='ABIERTO'){ alert('Solo se puede jugar el 8 de Diciembre de 10:00 AM a 11:59 PM'); return; }
   const name = document.getElementById("playerName").value.trim();
-  if (!name) { alert("¡Agente! Primero debes ingresar tu nombre."); return; }
-  if (localStorage.getItem("mystery_played_DIA8")==="1") { alert("Ya jugaste, solo tienes 1 oportunidad."); return; }
+  if(name.length<3){ document.getElementById("msg1").textContent='Escribe tu nombre completo'; return; }
+  if(localStorage.getItem('dia8_terminado')){
+    document.getElementById("msg1").textContent='❌ Ya terminaste el juego. Solo 1 vez.';
+    return;
+  }
+  document.getElementById("msg1").textContent='Verificando...';
+  try{
+    const controller = new AbortController();
+    const timeout = setTimeout(()=>controller.abort(), 3000);
+    const r = await fetch(SCRIPT_URL + '?concurso=dia8&check='+encodeURIComponent(name)+'&t='+Date.now(), {signal: controller.signal});
+    clearTimeout(timeout);
+    const d = await r.json();
+    if(d.existe){ document.getElementById("msg1").textContent='❌ Este nombre ya participó. Solo 1 vez.'; return; }
+    if(d.no_abre || d.cerrado){ document.getElementById("msg1").textContent='⏰ Fuera de horario: Solo 8 Dic 10 AM a 11:59 PM.'; return; }
+  }catch(e){ console.log('Verificación falló, se deja jugar igual'); }
+
   currentPlayer = name;
+  document.getElementById("msg1").textContent='¡Vamos!';
   document.getElementById("player").textContent = name;
   document.getElementById("welcome").style.display = "none";
   document.getElementById("game").style.display = "block";
   document.getElementById("mysteryImg").src = GRINCH_IMAGE;
   renderClues(); updateZoomOut(); startTimer();
+  localStorage.setItem('dia8_bloqueado', name);
+  // Guarda INICIO - aparece en el Sheet como JUGANDO
+  fetch(SCRIPT_URL + '?action=save&tipoConcurso=DIA8_INICIO&concurso=dia8&nombre=' + encodeURIComponent(name) + '&puntaje=0&t=' + Date.now()).catch(()=>{});
 }
 function startTimer(){
   updateTimerDisplay();
@@ -231,10 +232,20 @@ function showScore(score){
   box.style.display = "block";
   box.textContent = "⭐ TU PUNTAJE: " + score + " PUNTOS - ¡Guardado en el ranking del Día 8! 🏆";
 }
-function getScore(){ let s = 100 - (hintsUsed*20); return s<0?0:s; }
+function updateZoomOut(){
+  const img = document.getElementById("mysteryImg");
+  const zoomLevels = [3.0, 2.5, 2.0, 1.5, 1.0];
+  img.style.transform = `scale(${zoomLevels[revealedClues-1]})`;
+  img.style.filter = `blur(${Math.max(0, 8 - (revealedClues*1.5))}px) brightness(${0.5 + (revealedClues*0.1)})`;
+}
+function showFullImage(src){
+  const img = document.getElementById("mysteryImg");
+  img.src = src; img.style.transform = "scale(1)"; img.style.filter = "none";
+}
+function getRandomLoseImage(){ return LOSE_IMAGES[Math.floor(Math.random()*LOSE_IMAGES.length)]; }
 function loseGame(message, guessText){
   if (finished) return;
-  finished = true; markAsPlayed(); clearInterval(timerInterval);
+  finished = true; clearInterval(timerInterval);
   document.getElementById("hintBtn").disabled = true;
   document.getElementById("finishBtn").disabled = true;
   document.getElementById("guessSection").style.display = "none";
@@ -242,7 +253,7 @@ function loseGame(message, guessText){
   const randomImg = getRandomLoseImage();
   showFullImage(randomImg);
   showScore(0);
-  saveScoreGlobal(currentPlayer, 0, guessText || "Sin respuesta", false);
+  endGameSave(0, guessText || "Sin respuesta");
 }
 function timeUp(){ loseGame("⏰ ¡TIEMPO AGOTADO!", "Tiempo agotado"); }
 function askForClue(){
@@ -273,25 +284,59 @@ function finishGame(){
   if (finished) return;
   const guess = document.getElementById("guessName").value.trim();
   if (!guess) { alert("¡Escribe el nombre que crees que es antes de confirmar!"); return; }
-  finished = true; markAsPlayed(); clearInterval(timerInterval);
+  finished = true; clearInterval(timerInterval);
   document.getElementById("hintBtn").disabled = true;
   document.getElementById("guessSection").style.display = "none";
+  currentGuess = guess;
   const isCorrect = normalizeName(guess) === normalizeName(CORRECT_NAME);
   if (isCorrect) {
     let score = getScore();
     showFullImage(WIN_IMAGE);
     document.getElementById("message").innerHTML = WIN_MESSAGE + "<br>Tu respuesta: <strong>" + guess + "</strong><br>Gracias, tu respuesta quedó guardada.<br>El resultado se revelará al final del concurso. 🎄";
     showScore(score);
-    saveScoreGlobal(currentPlayer, score, guess, true);
+    endGameSave(score, guess);
   } else {
     const randomImg = getRandomLoseImage();
     showFullImage(randomImg);
     document.getElementById("message").innerHTML = LOSE_MESSAGE + "<br>Tu respuesta: <strong>" + guess + "</strong><br>Gracias, tu respuesta quedó guardada.<br>El resultado se revelará al final del concurso. 🎄";
     showScore(0);
-    saveScoreGlobal(currentPlayer, 0, guess, false);
+    endGameSave(0, guess);
   }
-  try { localStorage.setItem("mystery_guess_DIA8", guess); } catch(e){}
 }
+async function endGameSave(score, guess){
+  localStorage.setItem('dia8_terminado', currentPlayer);
+  if(!yaGuardado){
+    yaGuardado = true;
+    await enviarASheet({nombre:currentPlayer, puntaje:score, guess:guess, fecha:new Date().toLocaleString('es-PE',{timeZone:'America/Lima'})});
+  }
+  loadRanking();
+}
+async function loadRanking(){
+  try{
+    const controller = new AbortController();
+    const timeout = setTimeout(()=>controller.abort(), 4000);
+    const r=await fetch(SCRIPT_URL+'?concurso=dia8&t='+Date.now(), {signal: controller.signal});
+    clearTimeout(timeout);
+    let data=await r.json(); if(data.data) data=data.data;
+    if(!Array.isArray(data)) return;
+    const todos = data.filter(x=>x.nombre||x.Nombre).sort((a,b)=>(b.puntaje ?? b.Puntaje ?? 0)-(a.puntaje ?? a.Puntaje ?? 0));
+    const medallas=['🥇','🥈','🥉'];
+    let html = '';
+    if(todos.length===0){
+      html = '<div style="text-align:center;color:#ccc;font-size:13px;padding:15px">Aún no hay participantes. ¡Sé la primera persona en el ranking! 🎄</div>';
+    } else {
+      html = todos.map((x,i)=>{
+        const cls = i===0?'top1':i===1?'top2':i===2?'top3':'';
+        const medalla = i<3 ? medallas[i] : `${i+1}.`;
+        const estado = (x.estado||x.Estado)==='JUGANDO' ? ' • jugando...' : '';
+        return `<div class="leader ${cls}"><span><span>${medalla}</span> ${x.nombre||x.Nombre}${estado}</span><b>${x.puntaje ?? x.Puntaje ?? 0} pts</b></div>`;
+      }).join('') + `<p style="text-align:center;color:#ccc;font-size:12px;margin-top:10px">Total participantes: ${todos.length} • Se actualiza solo</p>`;
+    }
+    document.getElementById('ganadoresFull').innerHTML = html;
+  }catch(e){}
+}
+loadRanking();
+setInterval(()=>loadRanking(), 10000);
 </script>
 </body>
 </html>
