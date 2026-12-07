@@ -48,9 +48,9 @@ button:hover:not(:disabled) { transform: scale(1.03); }
 @keyframes parpadeo { 0%,100%{opacity:1} 50%{opacity:.3} }
 .footer { margin-top: 20px; font-size: 13px; color: #666; padding-bottom: 5px; }
 .footer a { color: #0F1E3D; font-weight: 800; }
-.snowflake { position: fixed; top: -20px; color: #fff; font-size: 18px; opacity: .9; pointer-events: none; z-index: 1; animation: caer linear infinite; will-change: transform; }
+.snowflake { position: fixed; top: -20px; color: #fff; font-size: 18px; opacity: .9; pointer-events: none; z-index: 1; animation: caer linear infinite; }
 @keyframes caer { to { transform: translateY(110vh) rotate(360deg); } }
-/* VENTANA SEPARADA PARA ADIVINAR */
+/* PARTE 3 - POP */
 .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15,30,61,.85); z-index: 100; justify-content: center; align-items: center; padding: 15px; }
 .modal-overlay.show { display: flex; }
 .modal-box { background: #fff; width: 100%; max-width: 420px; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.5); text-align: center; animation: pop .3s ease; }
@@ -74,6 +74,8 @@ button:hover:not(:disabled) { transform: scale(1.03); }
   <div id="countdown">Cargando...</div>
   <div class="body-content">
     <div id="bloqueoHora"><h2 id="tituloBloqueo">⏰ ¡Concurso Terminado!</h2><p id="textoBloqueo" style="font-weight:normal"></p></div>
+
+    <!-- ========== PARTE 1: SOLO NOMBRE ========== -->
     <div id="welcome">
       <p>¡Bienvenido a la misión secreta!</p>
       <p style="color:#666;font-size:14px">Ingresa tu nombre para comenzar:</p>
@@ -84,6 +86,9 @@ button:hover:not(:disabled) { transform: scale(1.03); }
       <p style="font-size:13px; color:#666;">⏱️ 1 minuto. Solo 1 oportunidad.<br>Cada pista hace zoom out y te quita 20 puntos.<br>Si llegas a la 5ta pista, debes adivinar obligatoriamente.<br>📅 Solo 8 de Diciembre - 10:00 AM a 11:59 PM</p>
       <p id="msg1" style="color:#C1272D; font-weight:700; text-align:center;"></p>
     </div>
+    <!-- ========== FIN PARTE 1 ========== -->
+
+    <!-- ========== PARTE 2: SOLO PARA ADIVINAR ========== -->
     <div id="game">
       <p>Agente: <strong id="player"></strong></p>
       <div id="timerBox">⏱️ Tiempo: 01:00</div>
@@ -96,6 +101,8 @@ button:hover:not(:disabled) { transform: scale(1.03); }
       <button class="finish-btn" id="finishBtn" onclick="showGuessBox()">✅ ¡YA SÉ QUIÉN ES! TERMINAR MISIÓN</button>
       <div id="message">¡Buena suerte, agente!</div>
     </div>
+    <!-- ========== FIN PARTE 2 ========== -->
+
     <div id="ranking">
       <h3><span class="live-dot"></span>🏆 RANKING EN VIVO - DÍA 8</h3>
       <div id="ganadoresFull" style="text-align:center;color:#888;font-size:13px;padding:15px;">Cargando ranking...</div>
@@ -104,24 +111,26 @@ button:hover:not(:disabled) { transform: scale(1.03); }
   </div>
 </div>
 
-<!-- VENTANA SEPARADA PARA ADIVINAR -->
+<!-- ========== PARTE 3: POP PARA COLOCAR NOMBRE DEL COMPAÑERO MISTERIOSO ========== -->
 <div class="modal-overlay" id="guessModal">
   <div class="modal-box">
     <div class="modal-header">
       <div style="font-size:30px">🕵️‍♂️</div>
       <h2>¿QUIÉN ES EL MYSTERY TEAMMATE?</h2>
-      <p>Escribe el nombre y confirma tu respuesta</p>
+      <p>Escribe el nombre del compañero misterioso</p>
     </div>
     <div class="modal-body">
       <p style="color:#666;font-size:14px">Esta es tu única oportunidad. Si aciertas, ganas tu puntaje. Si fallas, quedas en 0.</p>
-      <input id="guessName" placeholder="Escribe el nombre aquí..." style="max-width:100%">
+      <input id="guessName" placeholder="Nombre del compañero misterioso..." style="max-width:100%">
       <button class="confirm-btn" onclick="finishGame()">CONFIRMAR MI RESPUESTA ✅</button>
       <p style="font-size:12px; color:#666; margin-top:10px">Tu puntaje se guardará automáticamente en el ranking del Día 8.</p>
     </div>
   </div>
 </div>
+<!-- ========== FIN PARTE 3 ========== -->
 
 <script>
+// COPOS DE NIEVE
 (function(){
   const cont = document.getElementById('nieve');
   const copos = ['❄','❅','❆'];
@@ -134,12 +143,11 @@ button:hover:not(:disabled) { transform: scale(1.03); }
     s.style.opacity = (0.4 + Math.random()*0.5);
     s.style.animationDuration = (6 + Math.random()*6) + 's';
     s.style.animationDelay = (Math.random()*5) + 's';
-    s.style.willChange = 'transform';
     cont.appendChild(s);
   }
 })();
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
-const MODO_TEST = true;
+const MODO_TEST = false;
 const PARAMS = new URLSearchParams(location.search);
 const SIMULAR_CIERRE = PARAMS.get('ver') === 'cerrado';
 if(PARAMS.get('reset') === '1'){
@@ -242,7 +250,9 @@ function renderClues(){
   list.innerHTML = CLUES.map((c,i)=> i < revealedClues ? `<p>${c}</p>` : `<p class="locked">🔒 Pista ${i+1}: Bloqueada - Pide otra pista para verla</p>`).join("");
 }
 function getScore(){ let s = 100 - (hintsUsed*20); return s<0?0:s; }
-// CAMBIO 1: Al poner nombre se borra todo y solo queda el juego
+
+// ===== PARTE 1 -> PARTE 2 =====
+// Al colocar nombre, desaparece PARTE 1 y solo aparece PARTE 2
 async function startGame(){
   if(estadoConcurso()!=='ABIERTO'){ alert('Solo se puede jugar el 8 de Diciembre de 10:00 AM a 11:59 PM'); return; }
   const name = document.getElementById("playerName").value.trim();
@@ -259,12 +269,12 @@ async function startGame(){
     if(d.no_abre || d.cerrado){ document.getElementById("msg1").textContent='⏰ Fuera de horario: Solo 8 Dic 10 AM a 11:59 PM.'; return; }
   }catch(e){ console.log('Verificación falló, se deja jugar igual'); }
   currentPlayer = name;
-  document.getElementById("msg1").textContent='¡Vamos!';
   document.getElementById("player").textContent = name;
-  // Se borra todo: inicio, ranking y footer
+  // PARTE 1 DESAPARECE
   document.getElementById("welcome").style.display = "none";
   document.getElementById("ranking").style.display = "none";
   document.getElementById("footer").style.display = "none";
+  // SOLO APARECE PARTE 2
   document.getElementById("game").style.display = "block";
   document.getElementById("mysteryImg").src = GRINCH_IMAGE;
   renderClues(); updateZoomOut(); startTimer();
@@ -305,14 +315,13 @@ function loseGame(message, guessText){
   showFullImage(randomImg);
   showScore(0);
   endGameSave(0, guessText || "Sin respuesta");
-  // Al terminar, vuelve a mostrar ranking
   document.getElementById("ranking").style.display = "block";
   document.getElementById("footer").style.display = "block";
 }
 function timeUp(){ loseGame("⏰ ¡TIEMPO AGOTADO!", "Tiempo agotado"); }
 function askForClue(){
   if (finished) return;
-  if (revealedClues >= CLUES.length) { alert("¡Ya viste las 5 pistas! Debes adivinar ahora."); showGuessBox(); return; }
+  if (revealedClues >= CLUES.length) { showGuessBox(); return; }
   hintsUsed++; revealedClues++; renderClues();
   document.getElementById("newClueBox").style.display = "block";
   document.getElementById("newClueText").textContent = CLUES[revealedClues-1];
@@ -321,13 +330,14 @@ function askForClue(){
     document.getElementById("hintBtn").disabled = true;
     document.getElementById("hintBtn").textContent = "✅ YA VISTE LAS 5 PISTAS - ¡AHORA ADIVINA!";
     document.getElementById("message").innerHTML = `💡 ¡Última pista! Ya no hay más pistas.<br>Debes escribir el nombre AHORA.`;
-    // CAMBIO 2: Al abrir la 5ta pista, abre la ventana separada
+    // SI SE ACABAN LAS PISTAS -> APARECE PARTE 3 (POP)
     setTimeout(()=>{ showGuessBox(); }, 600);
   } else {
     document.getElementById("message").innerHTML = `💡 Nueva pista desbloqueada + la imagen hizo zoom out.<br>Pierdes 20 puntos. Tu puntaje: ${getScore()} puntos.`;
   }
 }
-// CAMBIO 2: Ventana separada para adivinar
+
+// ===== PARTE 3: POP PARA COLOCAR NOMBRE =====
 function showGuessBox(){
   if (finished) return;
   document.getElementById("guessModal").classList.add("show");
@@ -358,7 +368,6 @@ function finishGame(){
     showScore(0);
     endGameSave(0, guess);
   }
-  // CAMBIO 3: Al terminar vuelve a mostrar ranking y footer
   document.getElementById("ranking").style.display = "block";
   document.getElementById("footer").style.display = "block";
 }
