@@ -51,14 +51,14 @@ a { color: #ffd879; }
     <p>Ingresa tu nombre para comenzar:</p>
     <input id="playerName" placeholder="Tu nombre como aparece en Teams"><br>
     <button class="primary" onclick="startGame()">START GAME 🎮</button>
-    <p style="font-size:13px; color:#ddd;">⏱️ 1 minuto. Solo 1 oportunidad.<br>Cada pista extra destapa un pedazo de la imagen misteriosa y te quita 20 puntos.</p>
+    <p style="font-size:13px; color:#ddd;">⏱️ 1 minuto. Solo 1 oportunidad.<br>Cada pista extra destapa un pedazo de la imagen y te quita 20 puntos.</p>
   </div>
   <div id="game">
     <p>Agente: <strong id="player"></strong></p>
     <div id="timerBox">⏱️ Tiempo: 01:00</div>
     <div class="clues"><strong>🔎 MYSTERY CLUES</strong><div id="cluesList"></div></div>
     <div id="mystery-container">
-      <img id="mysteryImg" src="misterio.jpg" alt="Imagen misteriosa">
+      <img id="mysteryImg" src="grinch.jpg" alt="Imagen">
       <div id="mysteryCover"></div>
     </div>
     <div id="newClueBox"><p id="newClueTitle">💡 ¡NUEVA PISTA DESBLOQUEADA!</p><p id="newClueText"></p></div>
@@ -91,11 +91,11 @@ const WIN_MESSAGE = "😲 LEGENDARY! THE GRINCH IS IMPRESSED!";
 const LOSE_MESSAGE = "💚 Esa no era la respuesta... ¡Inténtalo la próxima vez!";
 const WIN_IMAGE = "gano.jpg"; // Si acierta
 
-// 👇 IMAGEN DEL GRINCH - SOLO APARECE CUANDO PIERDE - Sale 1 al azar
-const LOSE_IMAGES = ["pista1.jpg", "pista2.jpg", "pista3.jpg", "pista4.jpg"];
+// 👇 IMAGEN DEL GRINCH - SE VA DESTAPANDO DE A POCOS CON CADA PISTA
+const GRINCH_IMAGE = "grinch.jpg";
 
-// 👇 IMAGEN MISTERIOSA - ESTA ES LA QUE SE DESTAPA DE A POCOS, NO ES EL GRINCH
-const MYSTERY_IMAGE = "misterio.jpg";
+// 👇 IMAGEN DEL GRINCH CUANDO PIERDE - Sale 1 al azar
+const LOSE_IMAGES = ["pista1.jpg", "pista2.jpg", "pista3.jpg", "pista4.jpg"];
 
 const params = new URLSearchParams(window.location.search);
 const TEST_MODE = params.get("test") === "1";
@@ -137,7 +137,7 @@ function startGame() {
   document.getElementById("player").textContent = name;
   document.getElementById("welcome").style.display = "none";
   document.getElementById("game").style.display = "block";
-  document.getElementById("mysteryImg").src = MYSTERY_IMAGE;
+  document.getElementById("mysteryImg").src = GRINCH_IMAGE;
   renderClues(); updateReveal(); startTimer();
 }
 function startTimer() {
@@ -172,7 +172,7 @@ function timeUp() {
   const randomImg = LOSE_IMAGES[Math.floor(Math.random() * LOSE_IMAGES.length)];
   revealFullImage(randomImg);
   showScore(0);
-  if (TEST_MODE) document.getElementById("message").innerHTML += "<br>🧪 TEST: Imagen del Grinch al azar: " + randomImg;
+  if (TEST_MODE) document.getElementById("message").innerHTML += "<br>🧪 TEST: Grinch al azar: " + randomImg;
 }
 function askForClue() {
   if (finished) return;
@@ -218,7 +218,7 @@ function finishGame() {
     revealFullImage(randomImg);
     document.getElementById("message").innerHTML = LOSE_MESSAGE + "<br>Tu respuesta: <strong>" + guess + "</strong><br>Gracias, tu respuesta quedó guardada.<br>El resultado se revelará al final del concurso. 🎄";
     showScore(0);
-    if (TEST_MODE) document.getElementById("message").innerHTML += "<br><br>🧪 TEST: ❌ INCORRECTO - Te tocó Grinch: " + randomImg;
+    if (TEST_MODE) document.getElementById("message").innerHTML += "<br><br>🧪 TEST: ❌ INCORRECTO - Grinch: " + randomImg;
   }
   try { localStorage.setItem("mystery_guess", guess); } catch(e) {}
 }
