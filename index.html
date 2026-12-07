@@ -9,7 +9,7 @@
 body { margin: 0; min-height: 100vh; font-family: Arial, sans-serif; color: white; text-align: center; background: linear-gradient(145deg, #102b35, #174b43, #09252d); padding: 25px 15px; }
 .container { max-width: 650px; margin: auto; padding: 28px 20px; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.2); border-radius: 22px; box-shadow: 0 10px 35px #0005; }
 h1 { color: #ffd879; font-size: 30px; }
-input { width: 100%; max-width: 350px; padding: 13px; border: 0; border-radius: 10px; font-size: 16px; margin: 10px 0; }
+input, select { width: 100%; max-width: 350px; padding: 13px; border: 0; border-radius: 10px; font-size: 16px; margin: 10px 0; }
 button { border: 0; border-radius: 9px; padding: 12px 15px; font-weight: bold; cursor: pointer; transition: .2s; }
 button:hover:not(:disabled) { transform: scale(1.06); }
 .primary { background: #ffd879; color: #183b36; font-size: 16px; }
@@ -36,6 +36,7 @@ button:hover:not(:disabled) { transform: scale(1.06); }
 #guessSection p { margin: 5px 0; }
 #message { min-height: 55px; font-size: 18px; font-weight: bold; color: #ffd879; margin: 15px 0; }
 #playAgainBox { display: none; margin-top: 15px; background: rgba(255,255,255,.1); border-radius: 12px; padding: 12px; }
+#debugBox { display: none; margin-top: 10px; background: #0008; border-radius: 10px; padding: 10px; font-size: 12px; text-align: left; word-break: break-all; }
 #ranking { margin-top: 25px; background: rgba(0,0,0,.25); border-radius: 14px; padding: 15px; text-align: left; }
 #ranking h3 { margin: 0 0 10px 0; color: #ffd879; text-align: center; }
 #ranking table { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -50,29 +51,37 @@ a { color: #ffd879; }
 </head>
 <body>
 <div class="container">
-  <div id="testBanner">🧪 MODO TEST ACTIVO - Tu puntaje NO se guarda en el ranking real. Puedes jugar las veces que quieras.<br><button class="small-btn" onclick="exitTest()">❌ Salir de Test</button></div>
+  <div id="testBanner">🧪 MODO TEST ACTIVO - No se guarda en el ranking real.<br><button class="small-btn" onclick="exitTest()">❌ Salir de Test</button></div>
   <div style="font-size:45px">🕵️‍♂️🎄</div>
   <h1>THE MYSTERY TEAMMATE</h1>
   <p>Can you discover who your teammate is?</p>
 
-  <!-- YA JUGÓ + BOTÓN BORRAR INTENTO -->
-  <div id="alreadyPlayed">🔒 Ya jugaste esta misión.<br>Solo tienes 1 oportunidad por participante.<br>El resultado se revelará al final del concurso. 🎄<br><br>
-    <button class="clear-btn" onclick="clearAttempt()">🗑️ Borrar mi intento y jugar de nuevo</button>
-    <p style="font-size:11px; font-weight:normal; margin:8px 0 0 0;">Solo borra el bloqueo de este celular. Tu puntaje ya guardado en el Sheet NO se borra.</p>
+  <!-- 👇 SELECTOR DE CONCURSO -->
+  <div style="background:rgba(255,216,121,.15); border:1px solid #ffd879; border-radius:12px; padding:10px; margin-bottom:15px;">
+    <label style="font-weight:bold; color:#ffd879;">🏆 Elige tu concurso:</label><br>
+    <select id="concursoSelect" onchange="changeConcurso(this.value)">
+      <option value="CONCURSO_DIA3">Concurso Día 3</option>
+      <option value="CONCURSO_DIA6">Concurso Día 6</option>
+    </select>
+    <p id="concursoLabel" style="font-size:12px; margin:5px 0 0 0; color:#ddd;"></p>
   </div>
 
+  <div id="alreadyPlayed">🔒 Ya jugaste esta misión.<br>Solo tienes 1 oportunidad por participante.<br><br>
+    <button class="clear-btn" onclick="clearAttempt()">🗑️ Borrar mi intento y jugar de nuevo</button>
+    <p style="font-size:11px; font-weight:normal; margin:8px 0 0 0;">Solo borra el bloqueo de este celular. Tu puntaje en el Sheet NO se borra.</p>
+  </div>
   <div id="welcome">
     <p>¡Bienvenido a la misión secreta!</p>
     <p>Ingresa tu nombre para comenzar:</p>
     <input id="playerName" placeholder="Tu nombre como aparece en Teams"><br>
     <button class="primary" onclick="startGame()">START GAME 🎮</button>
-    <p style="font-size:13px; color:#ddd;">⏱️ 1 minuto. Solo 1 oportunidad.<br>Cada pista hace zoom out a la imagen y te quita 20 puntos.<br>Si llegas a la 5ta pista, debes adivinar obligatoriamente.</p>
+    <p style="font-size:13px; color:#ddd;">⏱️ 1 minuto. Solo 1 oportunidad por concurso.<br>Cada pista hace zoom out y te quita 20 puntos.<br>Si llegas a la 5ta pista, debes adivinar obligatoriamente.</p>
     <button class="small-btn" onclick="enterTest()">🧪 Entrar a Modo Test</button>
     <button class="small-btn" onclick="clearAttempt()">🗑️ Borrar intento</button>
+    <button class="small-btn" onclick="testSave()">🔍 Probar si guarda en Sheet</button>
   </div>
-
   <div id="game">
-    <p>Agente: <strong id="player"></strong></p>
+    <p>Agente: <strong id="player"></strong> | <span id="gameConcursoLabel"></span></p>
     <div id="timerBox">⏱️ Tiempo: 01:00</div>
     <div class="clues"><strong>🔎 MYSTERY CLUES</strong><div id="cluesList"></div></div>
     <div id="mystery-container"><img id="mysteryImg" src="grinch.jpg" alt="Imagen"></div>
@@ -87,26 +96,23 @@ a { color: #ffd879; }
       <input id="guessName" placeholder="Escribe el nombre aquí...">
       <br>
       <button class="confirm-btn" onclick="finishGame()">CONFIRMAR MI RESPUESTA ✅</button>
-      <p style="font-size:12px; color:#ddd;">Tu puntaje se guardará automáticamente en el ranking global.</p>
+      <p style="font-size:12px; color:#ddd;">Tu puntaje se guardará automáticamente en el ranking de este concurso.</p>
     </div>
     <div id="message">¡Buena suerte, agente!</div>
-
-    <!-- BOTÓN PARA VOLVER A JUGAR DESPUÉS DE TERMINAR -->
+    <div id="debugBox"></div>
     <div id="playAgainBox">
-      <p style="margin:0 0 8px 0; font-size:14px;">¿Quieres probar de nuevo para verificar que se guardó?</p>
+      <p style="margin:0 0 8px 0; font-size:14px;">¿Quieres probar de nuevo?</p>
       <button class="clear-btn" onclick="clearAttempt()">🗑️ Borrar intento y jugar otra vez</button>
     </div>
   </div>
-
   <div id="ranking">
-    <h3 id="rankingTitle">🏆 RANKING EN VIVO - TOP PUNTAJES</h3>
+    <h3 id="rankingTitle">🏆 RANKING EN VIVO</h3>
     <div id="rankingContent"><div class="empty">Cargando ranking... ⏳</div></div>
   </div>
   <div class="footer">❤️ La Valeta Advent Calendar 2026<br><br><a href="https://johnpierreb-lgtm.github.io/lavaleta-advent-calendar1/">Back to Advent Calendar 🎄</a></div>
 </div>
 <script>
 const SHEET_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
-
 const CLUES = [
   "🛼 Pista 1: Le gusta patinar",
   "🦇 Pista 2: Comer murciélago",
@@ -123,29 +129,38 @@ const LOSE_IMAGES = ["pista1.jpg", "pista2.jpg", "pista3.jpg", "pista4.jpg"];
 
 const params = new URLSearchParams(window.location.search);
 const TEST_MODE = params.get("test") === "1";
+// 👇 CONCURSO ACTUAL - Por defecto DIA6, pero se puede cambiar con ?concurso=CONCURSO_DIA3
+let CONCURSO = params.get("concurso") || params.get("sheet") || "CONCURSO_DIA6";
+document.getElementById("concursoSelect").value = CONCURSO;
+document.getElementById("concursoLabel").textContent = "Estás en: " + CONCURSO + " - Tu puntaje se guardará en esa pestaña";
+function changeConcurso(val){
+  const u = new URL(window.location.href);
+  u.searchParams.set("concurso", val);
+  window.location.href = u.toString();
+}
+const PLAYED_KEY = "mystery_played_" + CONCURSO;
 if (TEST_MODE) { document.getElementById("testBanner").style.display = "block"; }
-if (!TEST_MODE && localStorage.getItem("mystery_played") === "1") {
+if (!TEST_MODE && localStorage.getItem(PLAYED_KEY) === "1") {
   document.getElementById("welcome").style.display = "none";
   document.getElementById("alreadyPlayed").style.display = "block";
 }
-function markAsPlayed() { if (!TEST_MODE) localStorage.setItem("mystery_played", "1"); }
-
-// 👇 BORRAR INTENTO - Para jugar otra vez y ver si se guarda
+function markAsPlayed() { if (!TEST_MODE) localStorage.setItem(PLAYED_KEY, "1"); }
 function clearAttempt() {
-  if (!confirm("¿Borrar tu intento para jugar otra vez?\nTu puntaje guardado en el Sheet NO se borra.")) return;
-  localStorage.removeItem("mystery_played");
-  localStorage.removeItem("mystery_guess");
+  if (!confirm("¿Borrar tu intento de " + CONCURSO + " para jugar otra vez?\nTu puntaje en el Sheet NO se borra.")) return;
+  localStorage.removeItem(PLAYED_KEY);
+  localStorage.removeItem("mystery_guess_" + CONCURSO);
   location.reload();
 }
-function showPlayAgain() {
-  document.getElementById("playAgainBox").style.display = "block";
+function showPlayAgain() { document.getElementById("playAgainBox").style.display = "block"; }
+function showDebug(msg) {
+  const b = document.getElementById("debugBox");
+  b.style.display = "block";
+  b.innerHTML = msg;
 }
-
 let finished = false, hintsUsed = 0, timeLeft = 60, timerInterval = null;
 let revealedClues = 1;
 let currentPlayer = "";
 let globalRanking = [];
-
 function enterTest() { const u = new URL(window.location.href); u.searchParams.set("test","1"); window.location.href = u.toString(); }
 function exitTest() { const u = new URL(window.location.href); u.searchParams.delete("test"); window.location.href = u.toString(); }
 function normalizeName(n){ return n.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," "); }
@@ -155,15 +170,15 @@ function renderClues(){
 }
 async function loadGlobalRanking(){
   try {
-    const res = await fetch(SHEET_URL);
+    const res = await fetch(SHEET_URL + "?sheet=" + encodeURIComponent(CONCURSO));
     globalRanking = await res.json();
     renderRanking();
   } catch(e) { document.getElementById("rankingContent").innerHTML = `<div class="empty">No se pudo cargar el ranking. Intenta recargar.</div>`; }
 }
 function renderRanking(){
   const box = document.getElementById("rankingContent");
-  document.getElementById("rankingTitle").textContent = TEST_MODE ? "🏆 RANKING EN VIVO - MODO TEST (No se guarda)" : "🏆 RANKING EN VIVO - TOP PUNTAJES";
-  if (!globalRanking.length) { box.innerHTML = `<div class="empty">Aún nadie ha jugado.<br>¡Sé el primero! 🎄</div>`; return; }
+  document.getElementById("rankingTitle").textContent = TEST_MODE ? "🏆 RANKING EN VIVO - " + CONCURSO + " - MODO TEST" : "🏆 RANKING EN VIVO - " + CONCURSO;
+  if (!globalRanking.length) { box.innerHTML = `<div class="empty">Aún nadie ha jugado en ${CONCURSO}.<br>¡Sé el primero! 🎄</div>`; return; }
   let html = `<table><tr><th>#</th><th>Agente</th><th>Puntos</th><th>¿Acertó?</th></tr>`;
   globalRanking.forEach((r,i)=>{
     const medal = i===0 ? "🥇" : i===1 ? "🥈" : i===2 ? "🥉" : (i+1);
@@ -174,15 +189,30 @@ function renderRanking(){
   box.innerHTML = html;
 }
 async function saveScoreGlobal(player, score, guess, isCorrect){
-  if (TEST_MODE) { renderRanking(); return; }
+  if (TEST_MODE) { showDebug("🧪 TEST: No se guarda en Sheet real"); renderRanking(); return; }
+  showDebug("⏳ Guardando en " + CONCURSO + "... " + player + " - " + score + " pts");
   try {
-    await fetch(SHEET_URL, { method: "POST", mode: "no-cors", body: JSON.stringify({player, score, guess, isCorrect}) });
-    setTimeout(loadGlobalRanking, 1500);
-  } catch(e){}
+    const url = SHEET_URL + "?action=save&sheet=" + encodeURIComponent(CONCURSO) + "&player=" + encodeURIComponent(player) + "&score=" + score + "&guess=" + encodeURIComponent(guess) + "&isCorrect=" + (isCorrect ? "1" : "0");
+    const res = await fetch(url);
+    const data = await res.json();
+    if (data.ok) {
+      showDebug("✅ Guardado OK en " + CONCURSO + ": " + player + " - " + score + " pts.");
+      setTimeout(loadGlobalRanking, 1000);
+    } else {
+      showDebug("❌ Error al guardar: " + JSON.stringify(data));
+    }
+  } catch(e){
+    showDebug("❌ Error de conexión: " + e.message);
+  }
+}
+async function testSave(){
+  const name = document.getElementById("playerName").value.trim() || "PRUEBA";
+  showDebug("⏳ Probando guardado en " + CONCURSO + " con " + name + "...");
+  await saveScoreGlobal(name, 999, "PRUEBA", true);
+  alert("Revisa tu pestaña " + CONCURSO + ", debe aparecer " + name + " - 999 - PRUEBA");
 }
 loadGlobalRanking();
 setInterval(loadGlobalRanking, 10000);
-
 function updateZoomOut(){
   const img = document.getElementById("mysteryImg");
   const zoomLevels = [3.0, 2.5, 2.0, 1.5, 1.0];
@@ -197,9 +227,10 @@ function getRandomLoseImage(){ return LOSE_IMAGES[Math.floor(Math.random()*LOSE_
 function startGame(){
   const name = document.getElementById("playerName").value.trim();
   if (!name) { alert("¡Agente! Primero debes ingresar tu nombre."); return; }
-  if (!TEST_MODE && localStorage.getItem("mystery_played")==="1") { alert("Ya jugaste, solo tienes 1 oportunidad."); return; }
+  if (!TEST_MODE && localStorage.getItem(PLAYED_KEY)==="1") { alert("Ya jugaste este concurso, solo tienes 1 oportunidad."); return; }
   currentPlayer = name;
   document.getElementById("player").textContent = name;
+  document.getElementById("gameConcursoLabel").textContent = CONCURSO;
   document.getElementById("welcome").style.display = "none";
   document.getElementById("game").style.display = "block";
   document.getElementById("mysteryImg").src = GRINCH_IMAGE;
@@ -216,7 +247,7 @@ function updateTimerDisplay(){
 function showScore(score){
   const box = document.getElementById("scoreBox");
   box.style.display = "block";
-  box.textContent = "⭐ TU PUNTAJE: " + score + " PUNTOS" + (TEST_MODE ? " (TEST - No se guarda)" : " - ¡Guardado en el ranking global! 🏆");
+  box.textContent = "⭐ TU PUNTAJE: " + score + " PUNTOS" + (TEST_MODE ? " (TEST - No se guarda)" : " - ¡Guardado en " + CONCURSO + "! 🏆");
 }
 function getScore(){ let s = 100 - (hintsUsed*20); return s<0?0:s; }
 function loseGame(message, guessText){
@@ -282,7 +313,7 @@ function finishGame(){
     if (TEST_MODE) document.getElementById("message").innerHTML += "<br><br>🧪 TEST: ❌ INCORRECTO - Imagen pista: " + randomImg;
   }
   showPlayAgain();
-  try { localStorage.setItem("mystery_guess", guess); } catch(e){}
+  try { localStorage.setItem("mystery_guess_" + CONCURSO, guess); } catch(e){}
 }
 </script>
 </body>
