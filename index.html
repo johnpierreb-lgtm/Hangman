@@ -16,6 +16,7 @@ button:hover:not(:disabled) { transform: scale(1.06); }
 .hint-btn { background: #fff; color: #183b36; font-size: 17px; padding: 16px; width: 100%; max-width: 420px; }
 .finish-btn { background: #2ecc71; color: #fff; font-size: 18px; padding: 16px; width: 100%; max-width: 420px; margin-top: 12px; }
 .confirm-btn { background: #ffd879; color: #183b36; font-size: 17px; padding: 14px 20px; width: 100%; max-width: 420px; margin-top: 10px; }
+.small-btn { background: rgba(255,255,255,.2); color: #fff; font-size: 12px; padding: 8px 12px; margin: 5px; }
 #testBanner { display: none; background: #ffd879; color: #183b36; padding: 10px; border-radius: 10px; font-weight: bold; margin-bottom: 15px; }
 #alreadyPlayed { display: none; background: #ff5252; color: white; padding: 14px; border-radius: 12px; font-weight: bold; margin: 15px 0; }
 #game { display: none; }
@@ -33,6 +34,14 @@ button:hover:not(:disabled) { transform: scale(1.06); }
 #guessSection { display: none; background: rgba(255,255,255,.12); border: 2px solid #ffd879; border-radius: 14px; padding: 18px 14px; margin: 18px 0; }
 #guessSection p { margin: 5px 0; }
 #message { min-height: 55px; font-size: 18px; font-weight: bold; color: #ffd879; margin: 15px 0; }
+/* RANKING EN VIVO */
+#ranking { margin-top: 25px; background: rgba(0,0,0,.25); border-radius: 14px; padding: 15px; text-align: left; }
+#ranking h3 { margin: 0 0 10px 0; color: #ffd879; text-align: center; }
+#ranking table { width: 100%; border-collapse: collapse; font-size: 14px; }
+#ranking th { color: #ffd879; border-bottom: 1px solid rgba(255,255,255,.3); padding: 6px; text-align: left; }
+#ranking td { padding: 6px; border-bottom: 1px solid rgba(255,255,255,.1); }
+#ranking .me { background: rgba(255,216,121,.2); font-weight: bold; }
+#ranking .empty { text-align: center; color: #ccc; padding: 12px; }
 .footer { margin-top: 25px; font-size: 13px; color: #ddd; }
 a { color: #ffd879; }
 @media(max-width:400px){ h1{font-size:24px;} #mystery-container{width:190px;height:190px;} }
@@ -40,7 +49,7 @@ a { color: #ffd879; }
 </head>
 <body>
 <div class="container">
-  <div id="testBanner">🧪 MODO TEST</div>
+  <div id="testBanner">🧪 MODO TEST ACTIVO - Tu puntaje NO cuenta en el ranking real. Puedes jugar las veces que quieras.<br><button class="small-btn" onclick="clearTestRanking()">🗑️ Limpiar ranking test</button> <button class="small-btn" onclick="exitTest()">❌ Salir de Test</button></div>
   <div style="font-size:45px">🕵️‍♂️🎄</div>
   <h1>THE MYSTERY TEAMMATE</h1>
   <p>Can you discover who your teammate is?</p>
@@ -51,6 +60,7 @@ a { color: #ffd879; }
     <input id="playerName" placeholder="Tu nombre como aparece en Teams"><br>
     <button class="primary" onclick="startGame()">START GAME 🎮</button>
     <p style="font-size:13px; color:#ddd;">⏱️ 1 minuto. Solo 1 oportunidad.<br>Cada pista hace zoom out a la imagen y te quita 20 puntos.<br>Si llegas a la 5ta pista, debes adivinar obligatoriamente.</p>
+    <button class="small-btn" onclick="enterTest()">🧪 Entrar a Modo Test</button>
   </div>
   <div id="game">
     <p>Agente: <strong id="player"></strong></p>
@@ -70,14 +80,20 @@ a { color: #ffd879; }
       <input id="guessName" placeholder="Escribe el nombre aquí...">
       <br>
       <button class="confirm-btn" onclick="finishGame()">CONFIRMAR MI RESPUESTA ✅</button>
-      <p style="font-size:12px; color:#ddd;">Tu respuesta quedará registrada. El resultado se revelará al final del concurso.</p>
+      <p style="font-size:12px; color:#ddd;">Tu respuesta quedará registrada y tu puntaje se guardará automáticamente en el ranking.</p>
     </div>
     <div id="message">¡Buena suerte, agente!</div>
   </div>
+
+  <!-- RANKING EN VIVO -->
+  <div id="ranking">
+    <h3 id="rankingTitle">🏆 RANKING EN VIVO - TOP PUNTAJES</h3>
+    <div id="rankingContent"></div>
+  </div>
+
   <div class="footer">❤️ La Valeta Advent Calendar 2026<br><br><a href="https://johnpierreb-lgtm.github.io/lavaleta-advent-calendar1/">Back to Advent Calendar 🎄</a></div>
 </div>
 <script>
-// 👇 TUS 5 PISTAS
 const CLUES = [
   "🛼 Pista 1: Le gusta patinar",
   "🦇 Pista 2: Comer murciélago",
@@ -88,21 +104,41 @@ const CLUES = [
 const CORRECT_NAME = "ALONSO";
 const WIN_MESSAGE = "😲 LEGENDARY! THE GRINCH IS IMPRESSED!";
 const LOSE_MESSAGE = "💚 Esa no era la respuesta... ¡Inténtalo la próxima vez!";
-const WIN_IMAGE = "gano.jpg"; // Si acierta
-
-// 👇 IMAGEN DEL GRINCH - LA ÚNICA IMAGEN, SE HACE ZOOM OUT Y NO SE CAMBIA AL PERDER
+const WIN_IMAGE = "gano.jpg";
 const GRINCH_IMAGE = "grinch.jpg";
+// 👇 AL PERDER - Sale 1 imagen al azar con nombre pista
+const LOSE_IMAGES = ["pista1.jpg", "pista2.jpg", "pista3.jpg", "pista4.jpg"];
 
 const params = new URLSearchParams(window.location.search);
 const TEST_MODE = params.get("test") === "1";
+const RANKING_KEY = TEST_MODE ? "mystery_ranking_test" : "mystery_ranking";
 if (TEST_MODE) { document.getElementById("testBanner").style.display = "block"; }
 if (!TEST_MODE && localStorage.getItem("mystery_played") === "1") {
   document.getElementById("welcome").style.display = "none";
   document.getElementById("alreadyPlayed").style.display = "block";
 }
 function markAsPlayed() { if (!TEST_MODE) localStorage.setItem("mystery_played", "1"); }
+
 let finished = false, hintsUsed = 0, timeLeft = 60, timerInterval = null;
 let revealedClues = 1;
+let currentPlayer = "";
+
+function enterTest() {
+  const url = new URL(window.location.href);
+  url.searchParams.set("test", "1");
+  window.location.href = url.toString();
+}
+function exitTest() {
+  const url = new URL(window.location.href);
+  url.searchParams.delete("test");
+  window.location.href = url.toString();
+}
+function clearTestRanking() {
+  if (confirm("¿Borrar ranking de test?")) {
+    localStorage.removeItem("mystery_ranking_test");
+    renderRanking();
+  }
+}
 function normalizeName(name) {
   return name.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ");
 }
@@ -113,6 +149,40 @@ function renderClues() {
     else return `<p class="locked">🔒 Pista ${i+1}: Bloqueada - Pide otra pista para verla</p>`;
   }).join("");
 }
+
+// === RANKING EN VIVO - SE GUARDA AUTOMÁTICO ===
+function getRanking() {
+  try { return JSON.parse(localStorage.getItem(RANKING_KEY) || "[]"); } catch(e) { return []; }
+}
+function saveScoreAuto(player, score, guess, isCorrect) {
+  // Se guarda automático apenas brinda la respuesta
+  const ranking = getRanking();
+  ranking.push({ player, score, guess, isCorrect, date: new Date().toLocaleString() });
+  ranking.sort((a, b) => b.score - a.score);
+  const top = ranking.slice(0, 10);
+  localStorage.setItem(RANKING_KEY, JSON.stringify(top));
+  renderRanking(player);
+  return top;
+}
+function renderRanking(highlightPlayer) {
+  const ranking = getRanking();
+  const box = document.getElementById("rankingContent");
+  document.getElementById("rankingTitle").textContent = TEST_MODE ? "🏆 RANKING EN VIVO - MODO TEST" : "🏆 RANKING EN VIVO - TOP PUNTAJES";
+  if (ranking.length === 0) {
+    box.innerHTML = `<div class="empty">Aún nadie ha jugado.<br>¡Sé el primero en adivinar! 🎄</div>`;
+    return;
+  }
+  let html = `<table><tr><th>#</th><th>Agente</th><th>Puntos</th><th>¿Acertó?</th></tr>`;
+  ranking.forEach((r, i) => {
+    const isMe = highlightPlayer && r.player === highlightPlayer && i === ranking.findIndex(x => x.player === highlightPlayer);
+    const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : (i+1);
+    html += `<tr class="${isMe ? "me" : ""}"><td>${medal}</td><td>${r.player}</td><td><strong>${r.score}</strong></td><td>${r.isCorrect ? "✅ Sí" : "❌ No"}</td></tr>`;
+  });
+  html += `</table>`;
+  box.innerHTML = html;
+}
+renderRanking();
+
 function updateZoomOut() {
   const img = document.getElementById("mysteryImg");
   const zoomLevels = [3.0, 2.5, 2.0, 1.5, 1.0];
@@ -120,23 +190,20 @@ function updateZoomOut() {
   img.style.transform = `scale(${zoom})`;
   img.style.filter = `blur(${Math.max(0, 8 - (revealedClues * 1.5))}px) brightness(${0.5 + (revealedClues * 0.1)})`;
 }
-// AL PERDER NO SE CAMBIA LA IMAGEN - Se queda la misma del Grinch, solo se muestra completa
-function showFullGrinch() {
+function showFullImage(src) {
   const img = document.getElementById("mysteryImg");
-  img.src = GRINCH_IMAGE;
+  img.src = src;
   img.style.transform = "scale(1)";
   img.style.filter = "none";
 }
-function showWinImage() {
-  const img = document.getElementById("mysteryImg");
-  img.src = WIN_IMAGE;
-  img.style.transform = "scale(1)";
-  img.style.filter = "none";
+function getRandomLoseImage() {
+  return LOSE_IMAGES[Math.floor(Math.random() * LOSE_IMAGES.length)];
 }
 function startGame() {
   const name = document.getElementById("playerName").value.trim();
   if (!name) { alert("¡Agente! Primero debes ingresar tu nombre."); return; }
   if (!TEST_MODE && localStorage.getItem("mystery_played") === "1") { alert("Ya jugaste, solo tienes 1 oportunidad."); return; }
+  currentPlayer = name;
   document.getElementById("player").textContent = name;
   document.getElementById("welcome").style.display = "none";
   document.getElementById("game").style.display = "block";
@@ -158,26 +225,30 @@ function updateTimerDisplay() {
 function showScore(score) {
   const box = document.getElementById("scoreBox");
   box.style.display = "block";
-  box.textContent = "⭐ TU PUNTAJE: " + score + " PUNTOS";
+  box.textContent = "⭐ TU PUNTAJE: " + score + " PUNTOS" + (TEST_MODE ? " (TEST - No cuenta)" : " - ¡Guardado en el ranking! 🏆");
 }
 function getScore() {
   let score = 100 - (hintsUsed * 20);
   if (score < 0) score = 0;
   return score;
 }
-function loseGame(message) {
+function loseGame(message, guessText) {
   if (finished) return;
   finished = true; markAsPlayed(); clearInterval(timerInterval);
   document.getElementById("hintBtn").disabled = true;
   document.getElementById("finishBtn").disabled = true;
   document.getElementById("guessSection").style.display = "none";
   document.getElementById("message").innerHTML = message + "<br>Tu respuesta quedó registrada.<br>El resultado se revelará al final del concurso. 🎄";
-  // NO SE CAMBIA LA IMAGEN - Se queda la misma del Grinch
-  showFullGrinch();
+  // AL PERDER - 1 imagen pista al azar
+  const randomImg = getRandomLoseImage();
+  showFullImage(randomImg);
   showScore(0);
+  // GUARDA AUTOMÁTICO 0 puntos
+  saveScoreAuto(currentPlayer, 0, guessText || "Sin respuesta", false);
+  if (TEST_MODE) document.getElementById("message").innerHTML += "<br>🧪 TEST: Imagen pista al azar: " + randomImg;
 }
 function timeUp() {
-  loseGame("⏰ ¡TIEMPO AGOTADO!");
+  loseGame("⏰ ¡TIEMPO AGOTADO!", "Tiempo agotado");
 }
 function askForClue() {
   if (finished) return;
@@ -191,7 +262,6 @@ function askForClue() {
   document.getElementById("newClueText").textContent = newClue;
   updateZoomOut();
   if (revealedClues >= CLUES.length) {
-    // === 5TA PISTA: OBLIGA A COLOCAR EL NOMBRE ===
     document.getElementById("hintBtn").disabled = true;
     document.getElementById("hintBtn").textContent = "✅ YA VISTE LAS 5 PISTAS - ¡AHORA ADIVINA!";
     document.getElementById("message").innerHTML = `💡 ¡Última pista! Ya no hay más pistas.<br>Debes escribir el nombre AHORA. Si aciertas ganas con 20 puntos, si no, pierdes.`;
@@ -221,18 +291,21 @@ function finishGame() {
   document.getElementById("guessSection").style.display = "none";
   const isCorrect = normalizeName(guess) === normalizeName(CORRECT_NAME);
   if (isCorrect) {
-    // ✅ ACIERTA - Aunque sea con la 5ta pista, gana con el mínimo puntaje (20 pts)
     let score = getScore();
-    showWinImage();
+    showFullImage(WIN_IMAGE);
     document.getElementById("message").innerHTML = WIN_MESSAGE + "<br>Tu respuesta: <strong>" + guess + "</strong><br>Gracias, tu respuesta quedó guardada.<br>El resultado se revelará al final del concurso. 🎄";
     showScore(score);
+    // GUARDA AUTOMÁTICO
+    saveScoreAuto(currentPlayer, score, guess, true);
     if (TEST_MODE) document.getElementById("message").innerHTML += "<br><br>🧪 TEST: ✅ CORRECTO - " + score + " pts";
   } else {
-    // ❌ NO ACIERTA - Pierde, imagen NO cambia, se queda la misma del Grinch
+    const randomImg = getRandomLoseImage();
+    showFullImage(randomImg);
     document.getElementById("message").innerHTML = LOSE_MESSAGE + "<br>Tu respuesta: <strong>" + guess + "</strong><br>Gracias, tu respuesta quedó guardada.<br>El resultado se revelará al final del concurso. 🎄";
-    showFullGrinch();
     showScore(0);
-    if (TEST_MODE) document.getElementById("message").innerHTML += "<br><br>🧪 TEST: ❌ INCORRECTO";
+    // GUARDA AUTOMÁTICO 0
+    saveScoreAuto(currentPlayer, 0, guess, false);
+    if (TEST_MODE) document.getElementById("message").innerHTML += "<br><br>🧪 TEST: ❌ INCORRECTO - Imagen pista: " + randomImg;
   }
   try { localStorage.setItem("mystery_guess", guess); } catch(e) {}
 }
