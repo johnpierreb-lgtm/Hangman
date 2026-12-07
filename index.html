@@ -15,6 +15,7 @@ button:hover:not(:disabled) { transform: scale(1.06); }
 .primary { background: #ffd879; color: #183b36; font-size: 16px; }
 .hint-btn { background: #fff; color: #183b36; font-size: 17px; padding: 16px; width: 100%; max-width: 420px; }
 .finish-btn { background: #2ecc71; color: #fff; font-size: 18px; padding: 16px; width: 100%; max-width: 420px; margin-top: 12px; }
+.confirm-btn { background: #ffd879; color: #183b36; font-size: 17px; padding: 14px 20px; width: 100%; max-width: 420px; margin-top: 10px; }
 #testBanner { display: none; background: #ffd879; color: #183b36; padding: 10px; border-radius: 10px; font-weight: bold; margin-bottom: 15px; }
 #alreadyPlayed { display: none; background: #ff5252; color: white; padding: 14px; border-radius: 12px; font-weight: bold; margin: 15px 0; }
 #game { display: none; }
@@ -24,21 +25,31 @@ button:hover:not(:disabled) { transform: scale(1.06); }
 .clues { background: rgba(0,0,0,.2); border-radius: 14px; padding: 15px; margin: 20px 0; text-align: left; }
 .clues p { margin: 9px 0; }
 .clues .locked { color: #999; }
-#grinch-container { width: 220px; height: 220px; margin: 10px auto 5px auto; border-radius: 18px; overflow: hidden; border: 3px solid #ffd879; background: #000; }
-#grinchImg { width: 100%; height: 100%; object-fit: cover; transition: 0.4s; }
+
+/* === IMAGEN TIPO AHORCADO - SE VA REVELANDO === */
+#grinch-container { position: relative; width: 220px; height: 220px; margin: 10px auto 5px auto; border-radius: 18px; overflow: hidden; border: 3px solid #ffd879; background: #000; }
+#grinchImg { width: 100%; height: 100%; object-fit: cover; transition: 0.6s; }
+/* La parte tapada - se va destapando */
+#grinchCover { position: absolute; inset: 0; background: #0a2e2a; display: flex; align-items: center; justify-content: center; font-size: 60px; transition: 0.6s; pointer-events: none; }
+#grinchProgress { margin: 5px 0 12px 0; font-size: 13px; color: #ffd879; font-weight: bold; }
+#grinchBar { width: 220px; height: 10px; background: rgba(255,255,255,.2); border-radius: 10px; margin: 0 auto 10px auto; overflow: hidden; }
+#grinchBarFill { height: 100%; background: #ffd879; width: 20%; transition: 0.6s; }
+
 #grinchText { margin: 8px 0 15px 0; font-size: 14px; color: #ffd879; font-weight: bold; }
 #newClueBox { display: none; background: rgba(255,216,121,.15); border: 2px dashed #ffd879; border-radius: 14px; padding: 12px; margin: 15px 0; text-align: left; }
 #newClueTitle { color: #ffd879; font-weight: bold; margin: 0 0 5px 0; }
 #scoreBox { display: none; background: #ffd879; color: #183b36; font-size: 22px; font-weight: bold; padding: 12px; border-radius: 12px; margin: 15px 0; }
+#guessSection { display: none; background: rgba(255,255,255,.12); border: 2px solid #ffd879; border-radius: 14px; padding: 18px 14px; margin: 18px 0; }
+#guessSection p { margin: 5px 0; }
 #message { min-height: 55px; font-size: 18px; font-weight: bold; color: #ffd879; margin: 15px 0; }
 .footer { margin-top: 25px; font-size: 13px; color: #ddd; }
 a { color: #ffd879; }
-@media(max-width:400px){ h1{font-size:24px;} #grinch-container{width:190px;height:190px;} }
+@media(max-width:400px){ h1{font-size:24px;} #grinch-container{width:190px;height:190px;} #grinchBar{width:190px;} }
 </style>
 </head>
 <body>
 <div class="container">
-  <div id="testBanner">🧪 MODO TEST - Sin nombres</div>
+  <div id="testBanner">🧪 MODO TEST - Sin nombres guardados</div>
   <div style="font-size:45px">🕵️‍♂️🎄</div>
   <h1>THE MYSTERY TEAMMATE</h1>
   <p>Can you discover who your teammate is?</p>
@@ -48,29 +59,47 @@ a { color: #ffd879; }
     <p>Ingresa tu nombre para comenzar:</p>
     <input id="playerName" placeholder="Tu nombre como aparece en Teams"><br>
     <button class="primary" onclick="startGame()">START GAME 🎮</button>
-    <p style="font-size:13px; color:#ddd;">⏱️ 1 minuto. Solo 1 oportunidad.<br>Cada pista extra te quita 20 puntos y te muestra una imagen del Grinch.</p>
+    <p style="font-size:13px; color:#ddd;">⏱️ 1 minuto. Solo 1 oportunidad.<br>Cada pista extra destapa un pedazo del Grinch y te quita 20 puntos.</p>
   </div>
   <div id="game">
     <p>Agente: <strong id="player"></strong></p>
     <div id="timerBox">⏱️ Tiempo: 01:00</div>
     <div class="clues"><strong>🔎 MYSTERY CLUES</strong><div id="cluesList"></div></div>
-    <div id="grinch-container"><img id="grinchImg" src="grinch.jpg" alt="Grinch"></div>
-    <p id="grinchText">💚 El Grinch está vigilando...</p>
+
+    <!-- IMAGEN TIPO AHORCADO -->
+    <div id="grinch-container">
+      <img id="grinchImg" src="grinch.jpg" alt="Grinch">
+      <div id="grinchCover">❓</div>
+    </div>
+    <div id="grinchProgress">👀 Imagen revelada: 20% - Pide pistas para destaparla</div>
+    <div id="grinchBar"><div id="grinchBarFill"></div></div>
+    <p id="grinchText">💚 El Grinch está escondido... ¡Destápalo con pistas!</p>
+
     <div id="newClueBox"><p id="newClueTitle">💡 ¡NUEVA PISTA DESBLOQUEADA!</p><p id="newClueText"></p></div>
     <div id="scoreBox"></div>
+
     <p>¿Ya sabes quién es?<br>Si necesitas más ayuda, pide otra pista:</p>
     <button class="hint-btn" id="hintBtn" onclick="askForClue()">💡 NECESITO OTRA PISTA (-20 PUNTOS)</button>
-    <button class="finish-btn" id="finishBtn" onclick="finishGame()">✅ ¡YA SÉ QUIÉN ES! TERMINAR MISIÓN</button>
+    <button class="finish-btn" id="finishBtn" onclick="showGuessBox()">✅ ¡YA SÉ QUIÉN ES! TERMINAR MISIÓN</button>
+
+    <!-- CUADRO PARA ESCRIBIR EL NOMBRE -->
+    <div id="guessSection">
+      <p style="font-size:19px; font-weight:bold; color:#ffd879;">🕵️‍♂️ ¿Quién crees que es?</p>
+      <p>Escribe el nombre completo del Mystery Teammate:</p>
+      <input id="guessName" placeholder="Escribe el nombre completo aquí...">
+      <br>
+      <button class="confirm-btn" onclick="finishGame()">CONFIRMAR MI RESPUESTA ✅</button>
+      <p style="font-size:12px; color:#ddd;">Tu respuesta quedará registrada. El resultado se revelará al final del concurso.</p>
+    </div>
+
     <div id="message">¡Buena suerte, agente!</div>
   </div>
   <div class="footer">❤️ La Valeta Advent Calendar 2026<br><br><a href="https://johnpierreb-lgtm.github.io/lavaleta-advent-calendar1/">Back to Advent Calendar 🎄</a></div>
 </div>
 <script>
 // ======================================
-// CONFIGURACIÓN - SIN NINGÚN NOMBRE
+// CONFIGURACIÓN - SIN NINGÚN NOMBRE GUARDADO
 // ======================================
-
-// 👇 5 PISTAS DIVERTIDAS - SIN NOMBRES, solo cosas divertidas de esa persona
 const CLUES = [
   "🎯 Pista 1: Aquí va algo divertido de esa persona...",
   "🤣 Pista 2: Aquí va algo divertido 2...",
@@ -78,13 +107,11 @@ const CLUES = [
   "🎵 Pista 4: Aquí va algo divertido 4...",
   "🍕 Pista 5: Aquí va algo divertido 5...",
 ];
-
-// 👇 FRASE CUANDO TERMINA
 const WIN_MESSAGE = "😲 LEGENDARY! THE GRINCH IS IMPRESSED!";
-
-// IMÁGENES
 const WIN_IMAGE = "gano.jpg";
 const GRINCH_ERROR_IMAGES = ["pista1.jpg", "pista2.jpg", "pista3.jpg", "pista4.jpg"];
+// IMAGEN QUE SE VA REVELANDO COMO AHORCADO
+const HANGMAN_IMAGE = "grinch.jpg";
 
 const params = new URLSearchParams(window.location.search);
 const TEST_MODE = params.get("test") === "1";
@@ -97,7 +124,7 @@ if (!TEST_MODE && localStorage.getItem("mystery_played") === "1") {
 function markAsPlayed() { if (!TEST_MODE) localStorage.setItem("mystery_played", "1"); }
 
 let finished = false, hintsUsed = 0, timeLeft = 60, timerInterval = null;
-let revealedClues = 1; // Al inicio solo se ve la Pista 1
+let revealedClues = 1;
 
 function renderClues() {
   const list = document.getElementById("cluesList");
@@ -106,6 +133,36 @@ function renderClues() {
     else return `<p class="locked">🔒 Pista ${i+1}: Bloqueada - Pide otra pista para verla</p>`;
   }).join("");
 }
+
+// === LÓGICA TIPO AHORCADO ===
+// Cada pista destapa 20% más. 1 pista = 20%, 2 = 40%, 3 = 60%, 4 = 80%, 5 = 100%
+function updateGrinchReveal() {
+  const percent = revealedClues * 20; // 20, 40, 60, 80, 100
+  const cover = document.getElementById("grinchCover");
+  const bar = document.getElementById("grinchBarFill");
+  const progressText = document.getElementById("grinchProgress");
+  const img = document.getElementById("grinchImg");
+
+  // La tapa se va encogiendo de abajo hacia arriba
+  cover.style.clipPath = `inset(0 0 ${100 - percent}% 0)`;
+  cover.style.opacity = percent >= 100 ? "0" : "1";
+  // La imagen se va desenfocando menos
+  img.style.filter = `blur(${Math.max(0, 12 - (revealedClues * 2.5))}px) brightness(${0.4 + (revealedClues * 0.12)})`;
+  bar.style.width = percent + "%";
+  progressText.textContent = `👀 Imagen revelada: ${percent}% - ${percent >= 100 ? "¡Imagen completa!" : "Pide pistas para destaparla"}`;
+  if (percent >= 100) {
+    document.getElementById("grinchText").textContent = "🎉 ¡Ya destapaste todo el Grinch!";
+  }
+}
+function revealFullImage(src, text) {
+  document.getElementById("grinchImg").src = src;
+  document.getElementById("grinchImg").style.filter = "none";
+  document.getElementById("grinchCover").style.display = "none";
+  document.getElementById("grinchBarFill").style.width = "100%";
+  document.getElementById("grinchProgress").textContent = "👀 Imagen revelada: 100%";
+  document.getElementById("grinchText").textContent = text;
+}
+
 function startGame() {
   const name = document.getElementById("playerName").value.trim();
   if (!name) { alert("¡Agente! Primero debes ingresar tu nombre."); return; }
@@ -113,7 +170,8 @@ function startGame() {
   document.getElementById("player").textContent = name;
   document.getElementById("welcome").style.display = "none";
   document.getElementById("game").style.display = "block";
-  renderClues(); startTimer();
+  document.getElementById("grinchImg").src = HANGMAN_IMAGE;
+  renderClues(); updateGrinchReveal(); startTimer();
 }
 function startTimer() {
   updateTimerDisplay();
@@ -126,12 +184,6 @@ function startTimer() {
 function updateTimerDisplay() {
   const m = Math.floor(timeLeft / 60), s = timeLeft % 60;
   document.getElementById("timerBox").textContent = `⏱️ Tiempo: ${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-}
-function showRandomGrinchImage() {
-  const randomImg = GRINCH_ERROR_IMAGES[Math.floor(Math.random() * GRINCH_ERROR_IMAGES.length)];
-  document.getElementById("grinchImg").src = randomImg;
-  document.getElementById("grinchText").textContent = "💚 ¡El Grinch te está haciendo una broma!";
-  if (TEST_MODE) document.getElementById("grinchText").textContent += " 🧪 TEST: " + randomImg;
 }
 function showScore(score) {
   const box = document.getElementById("scoreBox");
@@ -148,16 +200,16 @@ function timeUp() {
   finished = true; markAsPlayed(); clearInterval(timerInterval);
   document.getElementById("hintBtn").disabled = true;
   document.getElementById("finishBtn").disabled = true;
+  document.getElementById("guessSection").style.display = "none";
   document.getElementById("message").innerHTML = "⏰ ¡TIEMPO AGOTADO!<br>Tu respuesta quedó registrada.<br>El resultado se revelará al final del concurso. 🎄";
-  document.getElementById("grinchText").textContent = "💚 ¡El Grinch ganó esta vez!";
+  const randomImg = GRINCH_ERROR_IMAGES[Math.floor(Math.random() * GRINCH_ERROR_IMAGES.length)];
+  revealFullImage(randomImg, "💚 ¡El Grinch ganó esta vez!");
   showScore(0);
+  if (TEST_MODE) document.getElementById("message").innerHTML += "<br>🧪 TEST: Imagen al azar: " + randomImg;
 }
 function askForClue() {
   if (finished) return;
-  if (revealedClues >= CLUES.length) {
-    alert("¡Ya viste las 5 pistas! Ahora termina la misión.");
-    return;
-  }
+  if (revealedClues >= CLUES.length) { alert("¡Ya viste las 5 pistas! Ahora termina la misión."); return; }
   hintsUsed++;
   revealedClues++;
   renderClues();
@@ -165,25 +217,35 @@ function askForClue() {
   const box = document.getElementById("newClueBox");
   box.style.display = "block";
   document.getElementById("newClueText").textContent = newClue;
-  // CADA PISTA EXTRA MUESTRA UNA IMAGEN DEL GRINCH AL AZAR
-  showRandomGrinchImage();
-  document.getElementById("message").innerHTML = `💡 Nueva pista desbloqueada. Pierdes 20 puntos.<br>Tu puntaje actual: ${getScore()} puntos.`;
+  // DESTAPAR MÁS IMAGEN TIPO AHORCADO
+  updateGrinchReveal();
+  document.getElementById("message").innerHTML = `💡 Nueva pista desbloqueada + se destapó más del Grinch.<br>Pierdes 20 puntos. Tu puntaje: ${getScore()} puntos.`;
   if (revealedClues >= CLUES.length) {
     document.getElementById("hintBtn").disabled = true;
-    document.getElementById("hintBtn").textContent = "✅ YA VISTE LAS 5 PISTAS";
+    document.getElementById("hintBtn").textContent = "✅ YA VISTE LAS 5 PISTAS - IMAGEN COMPLETA";
   }
+}
+function showGuessBox() {
+  if (finished) return;
+  document.getElementById("guessSection").style.display = "block";
+  document.getElementById("finishBtn").disabled = true;
+  document.getElementById("finishBtn").textContent = "✍️ ESCRIBE TU RESPUESTA ABAJO 👇";
+  document.getElementById("guessName").focus();
+  document.getElementById("message").textContent = "Escribe el nombre que crees que es y confirma.";
 }
 function finishGame() {
   if (finished) return;
+  const guess = document.getElementById("guessName").value.trim();
+  if (!guess) { alert("¡Escribe el nombre que crees que es antes de confirmar!"); return; }
   finished = true; markAsPlayed(); clearInterval(timerInterval);
   document.getElementById("hintBtn").disabled = true;
-  document.getElementById("finishBtn").disabled = true;
+  document.getElementById("guessSection").style.display = "none";
   let score = getScore();
-  document.getElementById("grinchImg").src = WIN_IMAGE;
-  document.getElementById("grinchText").textContent = "🎉 ¡El Grinch se hizo bueno!";
-  document.getElementById("message").innerHTML = WIN_MESSAGE + "<br>Gracias, tu respuesta quedó guardada.<br>El resultado se revelará al final del concurso. 🎄";
+  revealFullImage(WIN_IMAGE, "🎉 ¡El Grinch se hizo bueno!");
+  document.getElementById("message").innerHTML = WIN_MESSAGE + "<br>Tu respuesta: <strong>" + guess + "</strong><br>Gracias, tu respuesta quedó guardada.<br>El resultado se revelará al final del concurso. 🎄";
   showScore(score);
-  if (TEST_MODE) document.getElementById("message").innerHTML += "<br><br>🧪 TEST: Terminó con " + score + " pts - Pistas usadas: " + hintsUsed;
+  if (TEST_MODE) document.getElementById("message").innerHTML += "<br><br>🧪 TEST: Respuesta: " + guess + " - " + score + " pts - Pistas usadas: " + hintsUsed;
+  try { localStorage.setItem("mystery_guess", guess); } catch(e) {}
 }
 </script>
 </body>
