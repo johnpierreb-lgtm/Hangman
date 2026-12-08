@@ -48,13 +48,12 @@ button:hover:not(:disabled) { transform: scale(1.03); }
 .grinch-bar { display: flex; gap: 4px; margin: 8px 0 4px 0; }
 .grinch-bar span { flex: 1; height: 10px; background: #eee; border-radius: 5px; }
 .grinch-bar span.on { background: #C1272D; }
-#wordBox { font-size: 28px; letter-spacing: 6px; font-weight: 900; color: #0F1E3D; margin: 12px 0; word-break: break-word; }
+#wordBox { font-size: 28px; letter-spacing: 6px; font-weight: 900; color: #0F1E3D; margin: 8px 0; word-break: break-word; }
 #wordBox small { display: block; font-size: 12px; letter-spacing: 1px; color: #888; font-weight: 400; margin-top: 4px; }
-#keyboard { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 12px 0; }
+#keyboard { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 8px 0; }
 #newClueBox { display: none; background: #FFF8E1; border: 2px dashed #FFD879; border-radius: 14px; padding: 12px; margin: 12px 0; text-align: left; }
-#message { min-height: 55px; font-size: 18px; font-weight: bold; color: #0F1E3D; margin: 12px 0; }
+#message { min-height: 55px; font-size: 18px; font-weight: bold; color: #0F1E3D; margin: 10px 0; background: #FFF8E1; border: 2px solid #FFD879; border-radius: 12px; padding: 10px; }
 #roundInfo { background: #0F1E3D; color: #fff; padding: 10px; border-radius: 12px; font-weight: 800; }
-#resultsBox { display: none; background: #F2F6FC; border-radius: 14px; padding: 15px; margin: 12px 0; text-align: left; }
 #ranking { margin-top: 20px; background: #F2F6FC; border-radius: 14px; padding: 15px; text-align: left; }
 #ranking h3 { margin: 0 0 10px 0; color: #0F1E3D; text-align: center; }
 .leader { padding: 12px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; background: #fff; }
@@ -113,7 +112,7 @@ button:hover:not(:disabled) { transform: scale(1.03); }
         <p>⏱️ <b>Tiempo:</b> Tienes 45 segundos por persona. Si se acaba el tiempo, pasas a la siguiente persona.</p>
         <p>💡 <b>Pistas:</b> Empiezas con 1 pista. Puedes pedir más pistas, cada pista extra te quita 20 puntos.</p>
         <p>✅ <b>Nombre completo:</b> Si ya sabes quién es, puedes escribir el nombre completo sin esperar a completar el ahorcado.</p>
-        <p>🏆 <b>Puntaje:</b> Cada persona vale 100 puntos. Si aciertas, sumas tus puntos. Si fallas o se acaba el tiempo, sumas 0 en esa ronda.</p>
+        <p>🏆 <b>Puntaje:</b> Cada persona vale 100 puntos. Si aciertas, sumas tus puntos. Si fallas o se acaba el tiempo, sumas 0 en esa ronda. Tu puntaje se guarda automáticamente.</p>
         <p>🔒 <b>Solo 1 oportunidad</b> por persona. No puedes volver a jugar.</p>
         <p>📅 <b>Solo 8 de Diciembre</b> de 10:00 AM a 11:59 PM.</p>
       </div>
@@ -124,21 +123,23 @@ button:hover:not(:disabled) { transform: scale(1.03); }
       <p>Agente: <strong id="player"></strong></p>
       <div id="roundInfo">PERSONA 1 DE 3</div>
       <div id="timerBox">⏱️ Tiempo: 00:45</div>
+
+      <!-- MENSAJE GANASTE / PERDISTE SIEMPRE ARRIBA DE LA IMAGEN -->
+      <div id="message">¡Buena suerte, agente!</div>
+
       <div class="grinch-wrap">
         <div id="mystery-container"><img id="mysteryImg" src="grinch.jpg" alt="Grinch"></div>
         <div class="grinch-bar" id="grinchBar"><span></span><span></span><span></span><span></span><span></span><span></span></div>
         <div style="font-size:14px">❌ Errores: <b><span id="wrongCount">0</span> / 6</b> • Letras malas: <b><span id="wrongLetters">-</span></b></div>
       </div>
       <div id="wordBox"></div>
-      <div class="clues"><strong>🔎 MYSTERY CLUES</strong><div id="cluesList"></div></div>
-      <div id="newClueBox"><p id="newClueTitle">💡 ¡NUEVA PISTA DESBLOQUEADA!</p><p id="newClueText"></p></div>
-      <p style="font-size:14px;color:#666;margin:5px 0">Toca una letra para adivinar el ahorcado:</p>
+      <p style="font-size:14px;color:#666;margin:2px 0">Toca una letra para adivinar el ahorcado:</p>
       <div id="keyboard"></div>
       <button class="hint-btn" id="hintBtn" onclick="askForClue()">💡 NECESITO OTRA PISTA (-20 PUNTOS)</button>
       <button class="finish-btn" id="finishBtn" onclick="showGuessBox()">✅ ¡YA SÉ QUIÉN ES! ADIVINAR NOMBRE COMPLETO</button>
       <button class="next-btn" id="nextBtn" onclick="nextRound()" style="display:none">➡️ SIGUIENTE PERSONA</button>
-      <div id="message">¡Buena suerte, agente!</div>
-      <div id="resultsBox"></div>
+      <div class="clues"><strong>🔎 MYSTERY CLUES</strong><div id="cluesList"></div></div>
+      <div id="newClueBox"><p id="newClueTitle">💡 ¡NUEVA PISTA DESBLOQUEADA!</p><p id="newClueText"></p></div>
     </div>
 
     <div id="ranking">
@@ -182,10 +183,11 @@ button:hover:not(:disabled) { transform: scale(1.03); }
   }
 })();
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
-const MODO_TEST = true;
+const MODO_TEST = false;
 const PARAMS = new URLSearchParams(location.search);
 const SIMULAR_CIERRE = PARAMS.get('ver') === 'cerrado';
 let jugando = false;
+let autoGuardadoCierre = false;
 if(PARAMS.get('reset') === '1'){ localStorage.removeItem('dia8_bloqueado'); localStorage.removeItem('dia8_terminado'); localStorage.removeItem('dia8_progreso'); }
 function horaPeru(){ return new Date(new Date().toLocaleString('en-US',{timeZone:'America/Lima'})); }
 function estadoConcurso(){
@@ -222,6 +224,10 @@ function actualizarCountdown(){
       document.getElementById('tituloBloqueo').textContent='⏰ ¡Concurso Terminado!';
       document.getElementById('textoBloqueo').textContent='El concurso cerró el 8 de Diciembre a las 11:59 PM.';
       document.getElementById('respuestaFinal').style.display='block';
+      if(jugando && !autoGuardadoCierre && currentPlayer){
+        autoGuardadoCierre = true;
+        guardarAutomatico("Cierre del concurso - guardado automático");
+      }
     }
   }catch(e){ console.log(e); }
 }
@@ -233,6 +239,19 @@ async function enviarASheet(payload){
     const r = await fetch(url); const d = await r.json(); return d;
   }catch(e){ console.log("Error guardar:", e); }
 }
+async function guardarAutomatico(motivo){
+  if(!currentPlayer) return;
+  const resumenParaTi = resultados.length
+    ? resultados.map(r=>`${r.acertaste?"✅":"❌"} Persona ${r.personaNum} (Real: ${r.real} | Escribió: ${r.escrito}) - ${r.puntos}pts`).join(" | ")
+    : "Empezó pero no terminó ninguna persona";
+  await enviarASheet({nombre:currentPlayer, puntaje:totalScore, guess: resumenParaTi + " | " + motivo, fecha:new Date().toLocaleString('es-PE',{timeZone:'America/Lima'})});
+  localStorage.setItem('dia8_terminado', currentPlayer);
+}
+window.addEventListener("beforeunload", function(){
+  if(jugando && currentPlayer && !autoGuardadoCierre){
+    navigator.sendBeacon && navigator.sendBeacon(SCRIPT_URL + '?action=save&concurso=dia8&nombre=' + encodeURIComponent(currentPlayer) + '&puntaje=' + encodeURIComponent(totalScore) + '&guess=' + encodeURIComponent("Cerró la página - guardado automático") + '&fecha=' + encodeURIComponent(new Date().toLocaleString('es-PE',{timeZone:'America/Lima'})));
+  }
+});
 async function borrarIntento(){
   const name = document.getElementById("playerName").value.trim();
   if(name.length < 3){ alert("Escribe tu nombre arriba primero, para saber qué intento borrar."); document.getElementById("playerName").focus(); return; }
@@ -313,8 +332,7 @@ function updateRoundUI(){
   document.getElementById("finishBtn").textContent = "✅ ¡YA SÉ QUIÉN ES! ADIVINAR NOMBRE COMPLETO";
   document.getElementById("nextBtn").style.display = "none";
   document.getElementById("newClueBox").style.display = "none";
-  document.getElementById("resultsBox").style.display = "none";
-  document.getElementById("message").textContent = "¡Adivina con letras o con el nombre completo!";
+  document.getElementById("message").textContent = "¡Buena suerte, agente!";
   renderWord(); renderClues(); renderKeyboard(); renderGrinch();
 }
 function startTimer(){
@@ -416,40 +434,33 @@ function winRound(msg, escrito){
   closeGuessModal();
   const score = getRoundScore();
   totalScore += score;
-  // SE GUARDA PARA TI: nombre real + lo que escribió, pero NO se muestra en la página
   resultados.push({ personaNum: roundIndex+1, acertaste: true, puntos: score, real: currentPersona().nombre, escrito: escrito || "Ahorcado" });
   const img = document.getElementById("mysteryImg");
   img.src = WIN_IMAGE; img.style.filter = "none"; img.style.transform = "scale(1)";
-  document.getElementById("message").innerHTML = `✅ ¡ACERTASTE! ${msg}<br>Persona ${roundIndex+1} • +${score} pts • Total: ${totalScore} pts`;
+  document.getElementById("message").innerHTML = `✅ ¡ACERTASTE! ${msg}<br>Persona ${roundIndex+1} • +${score} pts • Total: ${totalScore} pts • Guardado automáticamente ✅`;
   document.getElementById("hintBtn").disabled = true;
   document.getElementById("finishBtn").disabled = true;
   document.getElementById("keyboard").querySelectorAll("button").forEach(b=>b.disabled=true);
-  showResults();
   document.getElementById("nextBtn").style.display = "block";
   document.getElementById("nextBtn").textContent = roundIndex < 2 ? "➡️ SIGUIENTE PERSONA" : "🏁 VER RESULTADO FINAL";
+  guardarAutomatico("Fin de ronda - guardado automático");
 }
 function loseRound(msg, escrito){
   roundFinished = true; clearInterval(timerInterval);
   closeGuessModal();
-  // SE GUARDA PARA TI: nombre real + lo que escribió, pero NO se muestra en la página
   resultados.push({ personaNum: roundIndex+1, acertaste: false, puntos: 0, real: currentPersona().nombre, escrito: escrito || "Sin respuesta / Tiempo agotado" });
   const randomImg = LOSE_IMAGES[Math.floor(Math.random()*LOSE_IMAGES.length)];
   const img = document.getElementById("mysteryImg");
   img.src = randomImg; img.style.filter = "none"; img.style.transform = "scale(1)";
-  document.getElementById("message").innerHTML = `${msg}<br>Persona ${roundIndex+1} • +0 pts • Total: ${totalScore} pts`;
+  document.getElementById("message").innerHTML = `${msg}<br>Persona ${roundIndex+1} • +0 pts • Total: ${totalScore} pts • Guardado automáticamente ✅`;
   document.getElementById("hintBtn").disabled = true;
   document.getElementById("finishBtn").disabled = true;
   document.getElementById("keyboard").querySelectorAll("button").forEach(b=>b.disabled=true);
-  showResults();
   document.getElementById("nextBtn").style.display = "block";
   document.getElementById("nextBtn").textContent = roundIndex < 2 ? "➡️ SIGUIENTE PERSONA" : "🏁 VER RESULTADO FINAL";
+  guardarAutomatico("Fin de ronda - guardado automático");
 }
 function timeUp(){ if(!roundFinished) loseRound("⏰ ¡TIEMPO AGOTADO! No acertaste esta persona.", "Tiempo agotado"); }
-function showResults(){
-  const box = document.getElementById("resultsBox");
-  box.style.display = "block";
-  box.innerHTML = `<strong>📋 TUS RESULTADOS HASTA AHORA:</strong><br>` + resultados.map(r=>`${r.acertaste ? "✅ Acertaste" : "❌ No acertaste"} - Persona ${r.personaNum} - ${r.puntos} pts`).join("<br>");
-}
 async function nextRound(){
   if(roundIndex < 2){ roundIndex++; startRound(); }
   else { await finishAll(); }
@@ -458,18 +469,17 @@ async function finishAll(){
   clearInterval(timerInterval);
   closeGuessModal();
   localStorage.setItem('dia8_terminado', currentPlayer);
-  // PARA TI EN EL SHEET: se guarda el detalle completo con nombres reales y lo que escribió
   const resumenParaTi = resultados.map(r=>`${r.acertaste?"✅":"❌"} Persona ${r.personaNum} (Real: ${r.real} | Escribió: ${r.escrito}) - ${r.puntos}pts`).join(" | ");
   if(!yaGuardado){
     yaGuardado = true;
-    await enviarASheet({nombre:currentPlayer, puntaje:totalScore, guess:resumenParaTi, fecha:new Date().toLocaleString('es-PE',{timeZone:'America/Lima'})});
+    await enviarASheet({nombre:currentPlayer, puntaje:totalScore, guess:resumenParaTi + " | FINAL - guardado automático", fecha:new Date().toLocaleString('es-PE',{timeZone:'America/Lima'})});
   }
   document.getElementById("game").innerHTML = `
     <div style="font-size:48px">🏁</div>
     <h2 style="color:#0F1E3D">¡TERMINASTE LAS 3 PERSONAS!</h2>
     <p style="font-size:20px;font-weight:800">⭐ PUNTAJE TOTAL: ${totalScore} PTS</p>
     <div style="background:#F2F6FC;border-radius:12px;padding:12px;text-align:left">${resultados.map(r=>`${r.acertaste?"✅ Acertaste":"❌ No acertaste"} - Persona ${r.personaNum} - ${r.puntos} pts`).join("<br>")}</div>
-    <p>Gracias por participar 🎄<br>Tu puntaje quedó en el ranking en vivo abajo.</p>
+    <p>✅ Tu puntaje se guardó automáticamente.<br>Gracias por participar 🎄<br>Tu puntaje quedó en el ranking en vivo abajo.</p>
   `;
   document.getElementById("footer").style.display = "block";
   loadRanking();
@@ -485,7 +495,6 @@ async function loadRanking(){
     if(todos.length===0){
       html = '<div style="text-align:center;color:#888;font-size:13px;padding:15px">Aún no hay participantes. ¡Sé la primera persona en el ranking! 🎄</div>';
     } else {
-      // RANKING EN LA PÁGINA: SOLO persona que contestó + puntaje. Se ignora el campo guess aunque en el Sheet sí esté guardado para ti.
       html = todos.map((x,i)=>{
         const cls = i===0?'top1':i===1?'top2':i===2?'top3':'';
         const medalla = i<3 ? medallas[i] : `${i+1}.`;
