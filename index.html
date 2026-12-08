@@ -100,7 +100,6 @@ button:hover:not(:disabled) { transform: scale(1.03); }
       <p style="font-size:13px;color:#666;margin-bottom:0">Gracias a todos por participar 🎄<br>Los resultados están en el ranking abajo.</p>
     </div>
 
-    <!-- PARTE 1: SOLO NOMBRE + REGLAS -->
     <div id="welcome">
       <input id="playerName" placeholder="Tu nombre como aparece en Teams"><br>
       <button class="primary" onclick="startGame()">START GAME 🎮</button>
@@ -121,18 +120,15 @@ button:hover:not(:disabled) { transform: scale(1.03); }
       <p id="msg1" style="color:#C1272D; font-weight:700; text-align:center;"></p>
     </div>
 
-    <!-- PARTE 2: AHORCADO + GRINCH -->
     <div id="game">
       <p>Agente: <strong id="player"></strong></p>
       <div id="roundInfo">PERSONA 1 DE 3</div>
       <div id="timerBox">⏱️ Tiempo: 00:45</div>
-
       <div class="grinch-wrap">
         <div id="mystery-container"><img id="mysteryImg" src="grinch.jpg" alt="Grinch"></div>
         <div class="grinch-bar" id="grinchBar"><span></span><span></span><span></span><span></span><span></span><span></span></div>
         <div style="font-size:14px">❌ Errores: <b><span id="wrongCount">0</span> / 6</b> • Letras malas: <b><span id="wrongLetters">-</span></b></div>
       </div>
-
       <div id="wordBox"></div>
       <div class="clues"><strong>🔎 MYSTERY CLUES</strong><div id="cluesList"></div></div>
       <div id="newClueBox"><p id="newClueTitle">💡 ¡NUEVA PISTA DESBLOQUEADA!</p><p id="newClueText"></p></div>
@@ -153,7 +149,6 @@ button:hover:not(:disabled) { transform: scale(1.03); }
   </div>
 </div>
 
-<!-- PARTE 3: POP -->
 <div class="modal-overlay" id="guessModal">
   <div class="modal-box">
     <div class="modal-header">
@@ -163,7 +158,7 @@ button:hover:not(:disabled) { transform: scale(1.03); }
     </div>
     <div class="modal-body">
       <p style="color:#666;font-size:14px">Si aciertas, ganas los puntos de esta ronda. Si fallas, pasas a la siguiente persona.</p>
-      <input id="guessName" placeholder="Ej: Stefanie Sanchez" style="max-width:100%">
+      <input id="guessName" placeholder="Nombre completo..." style="max-width:100%">
       <button type="button" class="confirm-btn" id="confirmGuessBtn">CONFIRMAR MI RESPUESTA ✅</button>
       <p style="font-size:12px; color:#666; margin-top:10px">También puedes seguir adivinando con letras.</p>
     </div>
@@ -255,9 +250,9 @@ async function borrarIntento(){
   }
 }
 const PERSONAS = [
-  { nombre: "STEFANIE SANCHEZ", corto: "Stefanie Sanchez", clues: ["Cuando pruebo una comida nueva tengo que rankearla del 0 al 10","Soy capaz de repetir una canción muchas veces sin aburrirme","Puedo tardar muchísimo en responder qué quiero comer","Me pueden hacer spoiler de una película o serie pero cuando veo la película no recuerdo el spoiler"] },
-  { nombre: "BRENDA URREA", corto: "Brenda Urrea", clues: ["No me gusta el queso","Si voy a Starbucks, solo pido una bebida muy específica","Mis flores favoritas son las margaritas","No me gusta correr","Me encanta nadar"] },
-  { nombre: "DIEGO RAMOS", corto: "Diego Ramos", clues: ["Soy alérgico al polvo","Durante la adolescencia y hasta ahora soy emo de clóset jajaja","No sé dar buenos pases jugando fútbol pero me puedo convertir en Pepe en la defensa","Me envenenó un pastelillo en la playa","He tenido una pierna paralizada por envenenamiento"] }
+  { nombre: "STEFANIE SANCHEZ", clues: ["Cuando pruebo una comida nueva tengo que rankearla del 0 al 10","Soy capaz de repetir una canción muchas veces sin aburrirme","Puedo tardar muchísimo en responder qué quiero comer","Me pueden hacer spoiler de una película o serie pero cuando veo la película no recuerdo el spoiler"] },
+  { nombre: "BRENDA URREA", clues: ["No me gusta el queso","Si voy a Starbucks, solo pido una bebida muy específica","Mis flores favoritas son las margaritas","No me gusta correr","Me encanta nadar"] },
+  { nombre: "DIEGO RAMOS", clues: ["Soy alérgico al polvo","Durante la adolescencia y hasta ahora soy emo de clóset jajaja","No sé dar buenos pases jugando fútbol pero me puedo convertir en Pepe en la defensa","Me envenenó un pastelillo en la playa","He tenido una pierna paralizada por envenenamiento"] }
 ];
 const WIN_IMAGE = "gano.jpg";
 const GRINCH_IMAGE = "grinch.jpg";
@@ -370,7 +365,7 @@ function guessLetter(letra){
     wrongLetters.push(letra);
     renderGrinch();
     if(wrongLetters.length >= 6){
-      loseRound("💚 ¡EL GRINCH SE COMPLETÓ! Perdiste esta ronda.");
+      loseRound("💚 ¡EL GRINCH SE COMPLETÓ! Perdiste esta ronda.", "6 errores - Grinch completo");
       return;
     }
     document.getElementById("message").textContent = `❌ La letra ${letra} no está. El Grinch se revela un poco más. Te quedan ${6 - wrongLetters.length} errores.`;
@@ -378,7 +373,7 @@ function guessLetter(letra){
   }
   renderWord();
   const todas = p.nombre.replace(/ /g,"").split("").every(l=>guessedLetters.has(l));
-  if(todas){ winRound("¡Completaste el ahorcado!"); }
+  if(todas){ winRound("¡Completaste el ahorcado!", "Ahorcado completo"); }
   else { document.getElementById("message").textContent = `¡Bien! La letra ${letra} sí está.`; }
 }
 function askForClue(){
@@ -402,30 +397,30 @@ function showGuessBox(){
   m.classList.add("show");
   setTimeout(()=>{ document.getElementById("guessName").focus(); }, 100);
 }
-// ARREGLO CONFIRMAR: cierra el pop al instante, aunque falle
 function finishRoundByName(){
   closeGuessModal();
   if(roundFinished) return;
   const guess = document.getElementById("guessName").value.trim();
-  if(!guess){ alert("Escribe el nombre completo."); document.getElementById("guessModal").classList.remove("show"); return; }
+  if(!guess){ alert("Escribe el nombre completo."); return; }
   document.getElementById("guessName").value = "";
   if(normalizeName(guess) === normalizeName(currentPersona().nombre)){
-    winRound("¡Acertaste el nombre completo!");
+    winRound("¡Acertaste el nombre completo!", guess);
   } else {
-    loseRound(`❌ No acertaste. Dijiste: ${guess}`);
+    loseRound(`❌ No acertaste.`, guess);
   }
 }
 document.getElementById("confirmGuessBtn").addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); finishRoundByName(); });
 document.getElementById("guessName").addEventListener("keydown", (e)=>{ if(e.key==="Enter"){ e.preventDefault(); finishRoundByName(); } });
-function winRound(msg){
+function winRound(msg, escrito){
   roundFinished = true; clearInterval(timerInterval);
   closeGuessModal();
   const score = getRoundScore();
   totalScore += score;
-  resultados.push({ persona: currentPersona().corto, acertaste: true, puntos: score });
+  // SE GUARDA PARA TI: nombre real + lo que escribió, pero NO se muestra en la página
+  resultados.push({ personaNum: roundIndex+1, acertaste: true, puntos: score, real: currentPersona().nombre, escrito: escrito || "Ahorcado" });
   const img = document.getElementById("mysteryImg");
   img.src = WIN_IMAGE; img.style.filter = "none"; img.style.transform = "scale(1)";
-  document.getElementById("message").innerHTML = `✅ ¡ACERTASTE! ${msg}<br>Era: <strong>${currentPersona().corto}</strong> • +${score} pts • Total: ${totalScore} pts`;
+  document.getElementById("message").innerHTML = `✅ ¡ACERTASTE! ${msg}<br>Persona ${roundIndex+1} • +${score} pts • Total: ${totalScore} pts`;
   document.getElementById("hintBtn").disabled = true;
   document.getElementById("finishBtn").disabled = true;
   document.getElementById("keyboard").querySelectorAll("button").forEach(b=>b.disabled=true);
@@ -433,14 +428,15 @@ function winRound(msg){
   document.getElementById("nextBtn").style.display = "block";
   document.getElementById("nextBtn").textContent = roundIndex < 2 ? "➡️ SIGUIENTE PERSONA" : "🏁 VER RESULTADO FINAL";
 }
-function loseRound(msg){
+function loseRound(msg, escrito){
   roundFinished = true; clearInterval(timerInterval);
   closeGuessModal();
-  resultados.push({ persona: currentPersona().corto, acertaste: false, puntos: 0 });
+  // SE GUARDA PARA TI: nombre real + lo que escribió, pero NO se muestra en la página
+  resultados.push({ personaNum: roundIndex+1, acertaste: false, puntos: 0, real: currentPersona().nombre, escrito: escrito || "Sin respuesta / Tiempo agotado" });
   const randomImg = LOSE_IMAGES[Math.floor(Math.random()*LOSE_IMAGES.length)];
   const img = document.getElementById("mysteryImg");
   img.src = randomImg; img.style.filter = "none"; img.style.transform = "scale(1)";
-  document.getElementById("message").innerHTML = `${msg}<br>Era: <strong>${currentPersona().corto}</strong> • +0 pts • Total: ${totalScore} pts`;
+  document.getElementById("message").innerHTML = `${msg}<br>Persona ${roundIndex+1} • +0 pts • Total: ${totalScore} pts`;
   document.getElementById("hintBtn").disabled = true;
   document.getElementById("finishBtn").disabled = true;
   document.getElementById("keyboard").querySelectorAll("button").forEach(b=>b.disabled=true);
@@ -448,11 +444,11 @@ function loseRound(msg){
   document.getElementById("nextBtn").style.display = "block";
   document.getElementById("nextBtn").textContent = roundIndex < 2 ? "➡️ SIGUIENTE PERSONA" : "🏁 VER RESULTADO FINAL";
 }
-function timeUp(){ if(!roundFinished) loseRound("⏰ ¡TIEMPO AGOTADO! No acertaste esta persona."); }
+function timeUp(){ if(!roundFinished) loseRound("⏰ ¡TIEMPO AGOTADO! No acertaste esta persona.", "Tiempo agotado"); }
 function showResults(){
   const box = document.getElementById("resultsBox");
   box.style.display = "block";
-  box.innerHTML = `<strong>📋 TUS RESULTADOS HASTA AHORA:</strong><br>` + resultados.map(r=>`${r.acertaste ? "✅ Acertaste" : "❌ No acertaste"} - ${r.persona} - ${r.puntos} pts`).join("<br>");
+  box.innerHTML = `<strong>📋 TUS RESULTADOS HASTA AHORA:</strong><br>` + resultados.map(r=>`${r.acertaste ? "✅ Acertaste" : "❌ No acertaste"} - Persona ${r.personaNum} - ${r.puntos} pts`).join("<br>");
 }
 async function nextRound(){
   if(roundIndex < 2){ roundIndex++; startRound(); }
@@ -462,16 +458,17 @@ async function finishAll(){
   clearInterval(timerInterval);
   closeGuessModal();
   localStorage.setItem('dia8_terminado', currentPlayer);
-  const resumen = resultados.map(r=>`${r.acertaste?"✅":"❌"} ${r.persona} ${r.puntos}pts`).join(" | ");
+  // PARA TI EN EL SHEET: se guarda el detalle completo con nombres reales y lo que escribió
+  const resumenParaTi = resultados.map(r=>`${r.acertaste?"✅":"❌"} Persona ${r.personaNum} (Real: ${r.real} | Escribió: ${r.escrito}) - ${r.puntos}pts`).join(" | ");
   if(!yaGuardado){
     yaGuardado = true;
-    await enviarASheet({nombre:currentPlayer, puntaje:totalScore, guess:resumen, fecha:new Date().toLocaleString('es-PE',{timeZone:'America/Lima'})});
+    await enviarASheet({nombre:currentPlayer, puntaje:totalScore, guess:resumenParaTi, fecha:new Date().toLocaleString('es-PE',{timeZone:'America/Lima'})});
   }
   document.getElementById("game").innerHTML = `
     <div style="font-size:48px">🏁</div>
     <h2 style="color:#0F1E3D">¡TERMINASTE LAS 3 PERSONAS!</h2>
     <p style="font-size:20px;font-weight:800">⭐ PUNTAJE TOTAL: ${totalScore} PTS</p>
-    <div style="background:#F2F6FC;border-radius:12px;padding:12px;text-align:left">${resultados.map(r=>`${r.acertaste?"✅ Acertaste":"❌ No acertaste"} - ${r.persona} - ${r.puntos} pts`).join("<br>")}</div>
+    <div style="background:#F2F6FC;border-radius:12px;padding:12px;text-align:left">${resultados.map(r=>`${r.acertaste?"✅ Acertaste":"❌ No acertaste"} - Persona ${r.personaNum} - ${r.puntos} pts`).join("<br>")}</div>
     <p>Gracias por participar 🎄<br>Tu puntaje quedó en el ranking en vivo abajo.</p>
   `;
   document.getElementById("footer").style.display = "block";
@@ -488,7 +485,7 @@ async function loadRanking(){
     if(todos.length===0){
       html = '<div style="text-align:center;color:#888;font-size:13px;padding:15px">Aún no hay participantes. ¡Sé la primera persona en el ranking! 🎄</div>';
     } else {
-      // RANKING SOLO: persona que contestó + puntaje
+      // RANKING EN LA PÁGINA: SOLO persona que contestó + puntaje. Se ignora el campo guess aunque en el Sheet sí esté guardado para ti.
       html = todos.map((x,i)=>{
         const cls = i===0?'top1':i===1?'top2':i===2?'top3':'';
         const medalla = i<3 ? medallas[i] : `${i+1}.`;
