@@ -39,6 +39,9 @@ button:hover:not(:disabled) { transform: scale(1.03); }
 #newClueBox { display: none; background: #FFF8E1; border: 2px dashed #FFD879; border-radius: 14px; padding: 12px; margin: 15px 0; text-align: left; }
 #newClueTitle { color: #0F1E3D; font-weight: bold; margin: 0 0 5px 0; }
 #message { min-height: 55px; font-size: 18px; font-weight: bold; color: #0F1E3D; margin: 15px 0; }
+#finalGuardado { display: none; background: #F0F8F4; border: 2px solid #1E7A4C; border-radius: 16px; padding: 28px 18px; margin: 10px 0; }
+#finalGuardado h2 { color: #0F1E3D; margin: 8px 0; font-size: 22px; }
+#finalGuardado p { color: #444; font-size: 15px; margin: 6px 0; }
 .footer { margin-top: 20px; font-size: 13px; color: #666; padding-bottom: 5px; }
 .footer a { color: #0F1E3D; font-weight: 800; }
 .snowflake { position: fixed; top: -20px; color: #fff; font-size: 18px; opacity: .9; pointer-events: none; z-index: 1; animation: caer linear infinite; }
@@ -102,6 +105,15 @@ button:hover:not(:disabled) { transform: scale(1.03); }
       <div id="message">¡Buena suerte, agente!</div>
     </div>
     <!-- ========== FIN PARTE 2 ========== -->
+
+    <!-- ========== SOLO ESTO AL FINALIZAR ========== -->
+    <div id="finalGuardado">
+      <div style="font-size:48px">✅</div>
+      <h2>¡Tu respuesta se guardó!</h2>
+      <p>Gracias por participar.</p>
+      <p>El resultado se revelará al final del concurso. 🎄</p>
+    </div>
+    <!-- ========== FIN MENSAJE FINAL ========== -->
 
     <div class="footer" id="footer">❤️ La Valeta Advent Calendar 2026<br><br><a href="https://johnpierreb-lgtm.github.io/lavaleta-advent-calendar1/">Back to Advent Calendar 🎄</a></div>
   </div>
@@ -184,7 +196,6 @@ function actualizarCountdown(){
       document.getElementById('bloqueoHora').style.display='block';
       document.getElementById('tituloBloqueo').textContent='⏰ ¡Concurso Terminado!';
       document.getElementById('textoBloqueo').textContent='El concurso cerró el 8 de Diciembre a las 11:59 PM.';
-      // MUESTRA LA RESPUESTA AL FINALIZAR
       document.getElementById('respuestaFinal').style.display='block';
     }
   }catch(e){ console.log(e); }
@@ -233,9 +244,7 @@ const CLUES = [
   "🐱 Pista 5: Habla con gatos",
 ];
 const CORRECT_NAME = "ALONSO";
-const WIN_IMAGE = "gano.jpg";
 const GRINCH_IMAGE = "grinch.jpg";
-const LOSE_IMAGES = ["pista1.jpg", "pista2.jpg", "pista3.jpg", "pista4.jpg"];
 let finished = false, hintsUsed = 0, timeLeft = 60, timerInterval = null;
 let revealedClues = 1;
 let currentPlayer = "";
@@ -246,6 +255,13 @@ function renderClues(){
   list.innerHTML = CLUES.map((c,i)=> i < revealedClues ? `<p>${c}</p>` : `<p class="locked">🔒 Pista ${i+1}: Bloqueada - Pide otra pista para verla</p>`).join("");
 }
 function getScore(){ let s = 100 - (hintsUsed*20); return s<0?0:s; }
+// AL FINALIZAR SOLO SE MUESTRA QUE SE GUARDÓ LA RESPUESTA
+function mostrarFinalGuardado(){
+  document.getElementById("game").style.display = "none";
+  document.getElementById("guessModal").classList.remove("show");
+  document.getElementById("finalGuardado").style.display = "block";
+  document.getElementById("footer").style.display = "block";
+}
 async function startGame(){
   if(estadoConcurso()!=='ABIERTO'){ alert('Solo se puede jugar el 8 de Diciembre de 10:00 AM a 11:59 PM'); return; }
   const name = document.getElementById("playerName").value.trim();
@@ -266,6 +282,7 @@ async function startGame(){
   document.getElementById("player").textContent = name;
   document.getElementById("welcome").style.display = "none";
   document.getElementById("footer").style.display = "none";
+  document.getElementById("finalGuardado").style.display = "none";
   document.getElementById("game").style.display = "block";
   document.getElementById("mysteryImg").src = GRINCH_IMAGE;
   renderClues(); updateZoomOut(); startTimer();
@@ -286,21 +303,12 @@ function updateZoomOut(){
   img.style.transform = `scale(${zoomLevels[revealedClues-1]})`;
   img.style.filter = `blur(${Math.max(0, 8 - (revealedClues*1.5))}px) brightness(${0.5 + (revealedClues*0.1)})`;
 }
-function showFullImage(src){
-  const img = document.getElementById("mysteryImg");
-  img.src = src; img.style.transform = "scale(1)"; img.style.filter = "none";
-}
-function getRandomLoseImage(){ return LOSE_IMAGES[Math.floor(Math.random()*LOSE_IMAGES.length)]; }
 function loseGame(message, guessText){
   if (finished) return;
   finished = true; clearInterval(timerInterval);
-  document.getElementById("hintBtn").disabled = true;
-  document.getElementById("finishBtn").disabled = true;
-  document.getElementById("message").innerHTML = "✅ Tu respuesta quedó registrada.<br>El resultado se revelará al final del concurso. 🎄";
-  const randomImg = getRandomLoseImage();
-  showFullImage(randomImg);
+  // No se muestra imagen de ganó/perdió, ni puntos, ni respuesta
   endGameSave(0, guessText || "Sin respuesta");
-  document.getElementById("footer").style.display = "block";
+  mostrarFinalGuardado();
 }
 function timeUp(){ loseGame("⏰ ¡TIEMPO AGOTADO!", "Tiempo agotado"); }
 function askForClue(){
@@ -333,15 +341,11 @@ function finishGame(){
   const guess = document.getElementById("guessName").value.trim();
   if (!guess) { alert("¡Escribe el nombre que crees que es antes de confirmar!"); return; }
   finished = true; clearInterval(timerInterval);
-  document.getElementById("guessModal").classList.remove("show");
-  document.getElementById("hintBtn").disabled = true;
   const isCorrect = normalizeName(guess) === normalizeName(CORRECT_NAME);
   let score = isCorrect ? getScore() : 0;
-  // NO SE MUESTRA SI ACERTÓ O NO, NI CUÁNTOS PUNTOS
-  showFullImage(isCorrect ? WIN_IMAGE : getRandomLoseImage());
-  document.getElementById("message").innerHTML = "✅ ¡Respuesta guardada!<br>Tu respuesta: <strong>" + guess + "</strong><br>Gracias por participar.<br>El resultado se revelará al final del concurso. 🎄";
+  // Se guarda en secreto en el Sheet, pero en pantalla SOLO se muestra que se guardó
   endGameSave(score, guess);
-  document.getElementById("footer").style.display = "block";
+  mostrarFinalGuardado();
 }
 async function endGameSave(score, guess){
   localStorage.setItem('dia8_terminado', currentPlayer);
