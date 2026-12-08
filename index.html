@@ -127,13 +127,10 @@ button:hover:not(:disabled) { transform: scale(1.03); }
       <div id="roundInfo">PERSONA 1 DE 3</div>
       <div id="timerBox">⏱️ Tiempo: 00:45</div>
 
-      <!-- GRINCH EN LUGAR DEL MUÑECO -->
       <div class="grinch-wrap">
-        <div style="font-size:13px;color:#666">💚 GRINCH • Se completa con cada error</div>
         <div id="mystery-container"><img id="mysteryImg" src="grinch.jpg" alt="Grinch"></div>
         <div class="grinch-bar" id="grinchBar"><span></span><span></span><span></span><span></span><span></span><span></span></div>
         <div style="font-size:14px">❌ Errores: <b><span id="wrongCount">0</span> / 6</b> • Letras malas: <b><span id="wrongLetters">-</span></b></div>
-        <div style="font-size:12px;color:#666">Si el Grinch se completa, pierdes esta ronda.</div>
       </div>
 
       <div id="wordBox"></div>
@@ -167,7 +164,7 @@ button:hover:not(:disabled) { transform: scale(1.03); }
     <div class="modal-body">
       <p style="color:#666;font-size:14px">Si aciertas, ganas los puntos de esta ronda. Si fallas, pasas a la siguiente persona.</p>
       <input id="guessName" placeholder="Ej: Stefanie Sanchez" style="max-width:100%">
-      <button class="confirm-btn" onclick="finishRoundByName()">CONFIRMAR MI RESPUESTA ✅</button>
+      <button type="button" class="confirm-btn" id="confirmGuessBtn">CONFIRMAR MI RESPUESTA ✅</button>
       <p style="font-size:12px; color:#666; margin-top:10px">También puedes seguir adivinando con letras.</p>
     </div>
   </div>
@@ -190,7 +187,7 @@ button:hover:not(:disabled) { transform: scale(1.03); }
   }
 })();
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
-const MODO_TEST = true;
+const MODO_TEST = false;
 const PARAMS = new URLSearchParams(location.search);
 const SIMULAR_CIERRE = PARAMS.get('ver') === 'cerrado';
 let jugando = false;
@@ -272,6 +269,12 @@ let resultados = [];
 function normalizeName(n){ return n.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," "); }
 function currentPersona(){ return PERSONAS[roundIndex]; }
 function getRoundScore(){ let s = 100 - (hintsUsed*20); return s<0?0:s; }
+function closeGuessModal(){
+  const m = document.getElementById("guessModal");
+  m.classList.remove("show");
+  m.style.display = "none";
+  setTimeout(()=>{ m.style.display = ""; }, 50);
+}
 function renderWord(){
   const p = currentPersona();
   let html = "";
@@ -288,16 +291,14 @@ function renderClues(){
 }
 function renderKeyboard(){
   const letters = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("");
-  document.getElementById("keyboard").innerHTML = letters.map(l=>`<button class="letter-btn" id="let-${l}" onclick="guessLetter('${l}')" ${roundFinished?'disabled':''}>${l}</button>`).join("");
+  document.getElementById("keyboard").innerHTML = letters.map(l=>`<button type="button" class="letter-btn" id="let-${l}" onclick="guessLetter('${l}')" ${roundFinished?'disabled':''}>${l}</button>`).join("");
   guessedLetters.forEach(l=>{
     const b = document.getElementById("let-"+l);
     if(b){ b.disabled = true; b.classList.add(currentPersona().nombre.includes(l) ? "correct" : "wrong"); }
   });
 }
-// GRINCH EN LUGAR DEL MUÑECO: se va completando con cada error
 function renderGrinch(){
   const img = document.getElementById("mysteryImg");
-  // 0 errores = muy borroso / oscuro, 6 errores = nítido completo
   const blur = Math.max(0, 12 - (wrongLetters.length * 2));
   const brightness = 0.35 + (wrongLetters.length * 0.11);
   const scale = 1.6 - (wrongLetters.length * 0.1);
@@ -395,15 +396,18 @@ function askForClue(){
 }
 function showGuessBox(){
   if(roundFinished) return;
-  document.getElementById("guessModal").classList.add("show");
+  document.getElementById("guessName").value = "";
+  const m = document.getElementById("guessModal");
+  m.style.display = "";
+  m.classList.add("show");
   setTimeout(()=>{ document.getElementById("guessName").focus(); }, 100);
 }
-document.getElementById("guessName").addEventListener("keydown", (e)=>{ if(e.key==="Enter"){ e.preventDefault(); finishRoundByName(); } });
+// ARREGLO CONFIRMAR: cierra el pop al instante, aunque falle
 function finishRoundByName(){
+  closeGuessModal();
   if(roundFinished) return;
   const guess = document.getElementById("guessName").value.trim();
-  if(!guess){ alert("Escribe el nombre completo."); return; }
-  document.getElementById("guessModal").classList.remove("show");
+  if(!guess){ alert("Escribe el nombre completo."); document.getElementById("guessModal").classList.remove("show"); return; }
   document.getElementById("guessName").value = "";
   if(normalizeName(guess) === normalizeName(currentPersona().nombre)){
     winRound("¡Acertaste el nombre completo!");
@@ -411,8 +415,11 @@ function finishRoundByName(){
     loseRound(`❌ No acertaste. Dijiste: ${guess}`);
   }
 }
+document.getElementById("confirmGuessBtn").addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); finishRoundByName(); });
+document.getElementById("guessName").addEventListener("keydown", (e)=>{ if(e.key==="Enter"){ e.preventDefault(); finishRoundByName(); } });
 function winRound(msg){
   roundFinished = true; clearInterval(timerInterval);
+  closeGuessModal();
   const score = getRoundScore();
   totalScore += score;
   resultados.push({ persona: currentPersona().corto, acertaste: true, puntos: score });
@@ -428,6 +435,7 @@ function winRound(msg){
 }
 function loseRound(msg){
   roundFinished = true; clearInterval(timerInterval);
+  closeGuessModal();
   resultados.push({ persona: currentPersona().corto, acertaste: false, puntos: 0 });
   const randomImg = LOSE_IMAGES[Math.floor(Math.random()*LOSE_IMAGES.length)];
   const img = document.getElementById("mysteryImg");
@@ -452,6 +460,7 @@ async function nextRound(){
 }
 async function finishAll(){
   clearInterval(timerInterval);
+  closeGuessModal();
   localStorage.setItem('dia8_terminado', currentPlayer);
   const resumen = resultados.map(r=>`${r.acertaste?"✅":"❌"} ${r.persona} ${r.puntos}pts`).join(" | ");
   if(!yaGuardado){
@@ -479,12 +488,12 @@ async function loadRanking(){
     if(todos.length===0){
       html = '<div style="text-align:center;color:#888;font-size:13px;padding:15px">Aún no hay participantes. ¡Sé la primera persona en el ranking! 🎄</div>';
     } else {
+      // RANKING SOLO: persona que contestó + puntaje
       html = todos.map((x,i)=>{
         const cls = i===0?'top1':i===1?'top2':i===2?'top3':'';
         const medalla = i<3 ? medallas[i] : `${i+1}.`;
         const estado = (x.estado||x.Estado)==='JUGANDO' ? ' • jugando...' : '';
-        const guess = x.guess || x.Guess || "";
-        return `<div class="leader ${cls}"><span><span>${medalla}</span> ${x.nombre||x.Nombre}${estado}<br><small style="color:#666;font-size:11px">${guess}</small></span><b>${x.puntaje ?? x.Puntaje ?? 0} pts</b></div>`;
+        return `<div class="leader ${cls}"><span>${medalla} ${x.nombre||x.Nombre}${estado}</span><b>${x.puntaje ?? x.Puntaje ?? 0} pts</b></div>`;
       }).join('') + `<p style="text-align:center;color:#888;font-size:12px;margin-top:10px">Total participantes: ${todos.length} • Se actualiza solo</p>`;
     }
     document.getElementById('ganadoresFull').innerHTML = html;
