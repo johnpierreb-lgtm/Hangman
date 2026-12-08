@@ -123,7 +123,8 @@ button:hover:not(:disabled) { transform: scale(1.03); }
       <p>Agente: <strong id="player"></strong></p>
       <div id="roundInfo">PERSONA 1 DE 3</div>
       <div id="timerBox">⏱️ Tiempo: 00:45</div>
-      <div id="message">¡Buena suerte, agente!</div>
+      <!-- AQUÍ VA SOLO EL NOMBRE DE LA PERSONA QUE SE REGISTRÓ -->
+      <div id="message">¡Buena suerte!</div>
       <div class="grinch-wrap">
         <div id="mystery-container"><img id="mysteryImg" src="grinch.jpg" alt="Grinch"></div>
         <div class="grinch-bar" id="grinchBar"><span></span><span></span><span></span><span></span><span></span><span></span></div>
@@ -180,7 +181,7 @@ button:hover:not(:disabled) { transform: scale(1.03); }
   }
 })();
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
-const MODO_TEST = true;
+const MODO_TEST = false;
 const PARAMS = new URLSearchParams(location.search);
 const SIMULAR_CIERRE = PARAMS.get('ver') === 'cerrado';
 let jugando = false;
@@ -329,7 +330,8 @@ function updateRoundUI(){
   document.getElementById("finishBtn").textContent = "✅ ¡YA SÉ QUIÉN ES! ADIVINAR NOMBRE COMPLETO";
   document.getElementById("nextBtn").style.display = "none";
   document.getElementById("newClueBox").style.display = "none";
-  document.getElementById("message").textContent = "¡Buena suerte, agente!";
+  // SOLO EL NOMBRE DE LA PERSONA QUE SE REGISTRÓ
+  document.getElementById("message").textContent = `¡Buena suerte, ${currentPlayer}!`;
   renderWord(); renderClues(); renderKeyboard(); renderGrinch();
 }
 function startTimer(){
