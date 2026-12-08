@@ -120,10 +120,8 @@ button:hover:not(:disabled) { transform: scale(1.03); }
     </div>
 
     <div id="game">
-      <p>Agente: <strong id="player"></strong></p>
       <div id="roundInfo">PERSONA 1 DE 3</div>
       <div id="timerBox">⏱️ Tiempo: 00:45</div>
-      <!-- AQUÍ VA SOLO EL NOMBRE DE LA PERSONA QUE SE REGISTRÓ -->
       <div id="message">¡Buena suerte!</div>
       <div class="grinch-wrap">
         <div id="mystery-container"><img id="mysteryImg" src="grinch.jpg" alt="Grinch"></div>
@@ -181,7 +179,7 @@ button:hover:not(:disabled) { transform: scale(1.03); }
   }
 })();
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
-const MODO_TEST = true;
+const MODO_TEST = false;
 const PARAMS = new URLSearchParams(location.search);
 const SIMULAR_CIERRE = PARAMS.get('ver') === 'cerrado';
 let jugando = false;
@@ -330,7 +328,6 @@ function updateRoundUI(){
   document.getElementById("finishBtn").textContent = "✅ ¡YA SÉ QUIÉN ES! ADIVINAR NOMBRE COMPLETO";
   document.getElementById("nextBtn").style.display = "none";
   document.getElementById("newClueBox").style.display = "none";
-  // SOLO EL NOMBRE DE LA PERSONA QUE SE REGISTRÓ
   document.getElementById("message").textContent = `¡Buena suerte, ${currentPlayer}!`;
   renderWord(); renderClues(); renderKeyboard(); renderGrinch();
 }
@@ -358,7 +355,6 @@ async function startGame(){
     if(d.no_abre || d.cerrado){ document.getElementById("msg1").textContent='⏰ Fuera de horario: Solo 8 Dic 10 AM a 11:59 PM.'; return; }
   }catch(e){ console.log('Verificación falló, se deja jugar igual'); }
   currentPlayer = name; jugando = true;
-  document.getElementById("player").textContent = name;
   document.getElementById("welcome").style.display = "none";
   document.getElementById("footer").style.display = "none";
   document.getElementById("game").style.display = "block";
