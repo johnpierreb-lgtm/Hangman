@@ -108,7 +108,7 @@ button:hover:not(:disabled) { transform: scale(1.03); }
         <h3>📖 REGLAS DEL JUEGO</h3>
         <p>🕵️‍♂️ <b>Objetivo:</b> Adivinar quiénes son los 3 Mystery Teammates.</p>
         <p>🔤 <b>Ahorcado:</b> El nombre aparece con guiones. Toca las letras para adivinarlo.</p>
-        <p>💚 <b>Grinch en lugar del muñeco:</b> Por cada letra incorrecta la imagen del Grinch se va completando / revelando. Si el Grinch se completa (6 errores), pierdes esa ronda.</p>
+        <p>❌ <b>Si llegas a 6 errores, pierdes esa ronda.</b></p>
         <p>⏱️ <b>Tiempo:</b> Tienes 45 segundos por persona. Si se acaba el tiempo, pasas a la siguiente persona.</p>
         <p>💡 <b>Pistas:</b> Empiezas con 1 pista. Puedes pedir más pistas, cada pista extra te quita 20 puntos.</p>
         <p>✅ <b>Nombre completo:</b> Si ya sabes quién es, puedes escribir el nombre completo sin esperar a completar el ahorcado.</p>
@@ -123,10 +123,7 @@ button:hover:not(:disabled) { transform: scale(1.03); }
       <p>Agente: <strong id="player"></strong></p>
       <div id="roundInfo">PERSONA 1 DE 3</div>
       <div id="timerBox">⏱️ Tiempo: 00:45</div>
-
-      <!-- MENSAJE GANASTE / PERDISTE SIEMPRE ARRIBA DE LA IMAGEN -->
       <div id="message">¡Buena suerte, agente!</div>
-
       <div class="grinch-wrap">
         <div id="mystery-container"><img id="mysteryImg" src="grinch.jpg" alt="Grinch"></div>
         <div class="grinch-bar" id="grinchBar"><span></span><span></span><span></span><span></span><span></span><span></span></div>
