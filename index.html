@@ -18,30 +18,52 @@ input { width: 100%; max-width: 350px; padding: 14px; border: 1px solid #ddd; bo
 button { border: 0; border-radius: 12px; padding: 14px 15px; font-weight: 800; cursor: pointer; transition: .2s; }
 button:hover:not(:disabled) { transform: scale(1.03); }
 .primary { background: #C1272D; color: #fff; font-size: 16px; width: 100%; max-width: 350px; }
-.hint-btn { background: #0F1E3D; color: #fff; font-size: 16px; padding: 16px; width: 100%; max-width: 420px; }
+.hint-btn { background: #0F1E3D; color: #fff; font-size: 16px; padding: 14px; width: 100%; max-width: 420px; }
 .finish-btn { background: #1E7A4C; color: #fff; font-size: 18px; padding: 16px; width: 100%; max-width: 420px; margin-top: 12px; }
+.next-btn { background: #FFD879; color: #0F1E3D; font-size: 17px; padding: 14px; width: 100%; max-width: 420px; margin-top: 12px; }
 .confirm-btn { background: #FFD879; color: #0F1E3D; font-size: 17px; padding: 14px 20px; width: 100%; max-width: 420px; margin-top: 10px; }
 .delete-btn { background: transparent; color: #C1272D; font-size: 13px; padding: 10px; margin-top: 8px; text-decoration: underline; }
+.letter-btn { background: #0F1E3D; color: #fff; padding: 10px 0; font-size: 15px; border-radius: 10px; width: 100%; }
+.letter-btn:disabled { background: #ccc; color: #888; }
+.letter-btn.correct { background: #1E7A4C !important; color: #fff; }
+.letter-btn.wrong { background: #C1272D !important; color: #fff; }
 #countdown { background: #1E7A4C; color: #fff; text-align: center; padding: 10px; font-weight: 800; font-size: 14px; }
 #bloqueoHora { display: none; background: #ff5252; color: white; padding: 18px; border-radius: 14px; font-weight: bold; margin: 15px 0; }
 #respuestaFinal { display: none; background: #FFF8E1; border: 2px solid #FFD879; border-radius: 14px; padding: 18px; margin: 15px 0; color: #0F1E3D; }
 #respuestaFinal h2 { margin: 5px 0; color: #0F1E3D; }
-#respuestaFinal b { color: #C1272D; font-size: 24px; }
+#respuestaFinal b { color: #C1272D; font-size: 18px; }
 #game { display: none; }
 #timerBox { background: #C1272D; color: white; font-size: 22px; font-weight: bold; padding: 10px; border-radius: 12px; margin: 10px 0; }
 #timerBox.warning { background: #ff9800; animation: blink 1s infinite; }
 @keyframes blink { 50% { opacity: .6; } }
-.clues { background: #F2F6FC; border-radius: 14px; padding: 15px; margin: 20px 0; text-align: left; color: #111; }
+.rules-box { background: #F2F6FC; border: 2px solid #0F1E3D; border-radius: 14px; padding: 15px; margin: 15px 0; text-align: left; }
+.rules-box h3 { margin: 0 0 10px 0; color: #0F1E3D; text-align: center; }
+.rules-box p { margin: 7px 0; font-size: 14px; color: #222; }
+.clues { background: #F2F6FC; border-radius: 14px; padding: 15px; margin: 15px 0; text-align: left; color: #111; }
 .clues p { margin: 9px 0; }
 .clues .locked { color: #999; }
-#mystery-container { position: relative; width: 220px; height: 220px; margin: 10px auto 15px auto; border-radius: 18px; overflow: hidden; border: 3px solid #0F1E3D; background: #0a2e2a; }
-#mysteryImg { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s ease, filter 0.8s ease; transform-origin: center center; }
-#newClueBox { display: none; background: #FFF8E1; border: 2px dashed #FFD879; border-radius: 14px; padding: 12px; margin: 15px 0; text-align: left; }
-#newClueTitle { color: #0F1E3D; font-weight: bold; margin: 0 0 5px 0; }
-#message { min-height: 55px; font-size: 18px; font-weight: bold; color: #0F1E3D; margin: 15px 0; }
-#finalGuardado { display: none; background: #F0F8F4; border: 2px solid #1E7A4C; border-radius: 16px; padding: 28px 18px; margin: 10px 0; }
-#finalGuardado h2 { color: #0F1E3D; margin: 8px 0; font-size: 22px; }
-#finalGuardado p { color: #444; font-size: 15px; margin: 6px 0; }
+#mystery-container { position: relative; width: 220px; height: 220px; margin: 10px auto 10px auto; border-radius: 18px; overflow: hidden; border: 3px solid #0F1E3D; background: #0a2e2a; }
+#mysteryImg { width: 100%; height: 100%; object-fit: cover; transition: filter .5s ease, transform .5s ease; }
+.grinch-wrap { background: #FFF8E1; border: 2px dashed #FFD879; border-radius: 14px; padding: 10px; margin: 10px 0; }
+.grinch-bar { display: flex; gap: 4px; margin: 8px 0 4px 0; }
+.grinch-bar span { flex: 1; height: 10px; background: #eee; border-radius: 5px; }
+.grinch-bar span.on { background: #C1272D; }
+#wordBox { font-size: 28px; letter-spacing: 6px; font-weight: 900; color: #0F1E3D; margin: 12px 0; word-break: break-word; }
+#wordBox small { display: block; font-size: 12px; letter-spacing: 1px; color: #888; font-weight: 400; margin-top: 4px; }
+#keyboard { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 12px 0; }
+#newClueBox { display: none; background: #FFF8E1; border: 2px dashed #FFD879; border-radius: 14px; padding: 12px; margin: 12px 0; text-align: left; }
+#message { min-height: 55px; font-size: 18px; font-weight: bold; color: #0F1E3D; margin: 12px 0; }
+#roundInfo { background: #0F1E3D; color: #fff; padding: 10px; border-radius: 12px; font-weight: 800; }
+#resultsBox { display: none; background: #F2F6FC; border-radius: 14px; padding: 15px; margin: 12px 0; text-align: left; }
+#ranking { margin-top: 20px; background: #F2F6FC; border-radius: 14px; padding: 15px; text-align: left; }
+#ranking h3 { margin: 0 0 10px 0; color: #0F1E3D; text-align: center; }
+.leader { padding: 12px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; background: #fff; }
+.leader b { color: #C1272D; }
+.leader.top1 { background: #FFF0F0; border: 2px solid #C1272D; border-radius: 12px; margin-bottom: 8px; }
+.leader.top2 { background: #F0F8F4; border: 1px solid #1E7A4C; border-radius: 12px; margin-bottom: 8px; }
+.leader.top3 { background: #F8F8F8; border: 1px solid #999; border-radius: 12px; margin-bottom: 8px; }
+.live-dot { display: inline-block; width: 10px; height: 10px; background: #1E7A4C; border-radius: 50%; margin-right: 5px; animation: parpadeo 1s infinite; }
+@keyframes parpadeo { 0%,100%{opacity:1} 50%{opacity:.3} }
 .footer { margin-top: 20px; font-size: 13px; color: #666; padding-bottom: 5px; }
 .footer a { color: #0F1E3D; font-weight: 800; }
 .snowflake { position: fixed; top: -20px; color: #fff; font-size: 18px; opacity: .9; pointer-events: none; z-index: 1; animation: caer linear infinite; }
@@ -54,7 +76,7 @@ button:hover:not(:disabled) { transform: scale(1.03); }
 .modal-header h2 { margin: 5px 0; font-size: 20px; }
 .modal-header p { margin: 0; color: #DCEBF5; font-size: 13px; }
 .modal-body { padding: 20px; }
-@media(max-width:400px){ .header-top h1{font-size:19px;} #mystery-container{width:190px;height:190px;} }
+@media(max-width:400px){ .header-top h1{font-size:19px;} #mystery-container{width:190px;height:190px;} #wordBox{font-size:24px; letter-spacing:5px;} }
 </style>
 </head>
 <body>
@@ -70,68 +92,83 @@ button:hover:not(:disabled) { transform: scale(1.03); }
   <div class="body-content">
     <div id="bloqueoHora"><h2 id="tituloBloqueo">⏰ ¡Concurso Terminado!</h2><p id="textoBloqueo" style="font-weight:normal"></p></div>
 
-    <!-- RESPUESTA AL FINALIZAR EL CONCURSO -->
     <div id="respuestaFinal">
       <div style="font-size:32px">🎉</div>
       <h2>¡CONCURSO TERMINADO!</h2>
-      <p>El Mystery Teammate era:</p>
-      <b>ALONSO</b>
-      <p style="font-size:13px;color:#666;margin-bottom:0">Gracias a todos por participar 🎄<br>Los resultados se anunciarán por el equipo de La Valeta.</p>
+      <p>Los Mystery Teammates eran:</p>
+      <b>STEFANIE SANCHEZ<br>BRENDA URREA<br>DIEGO RAMOS</b>
+      <p style="font-size:13px;color:#666;margin-bottom:0">Gracias a todos por participar 🎄<br>Los resultados están en el ranking abajo.</p>
     </div>
 
-    <!-- ========== PARTE 1: SOLO NOMBRE ========== -->
+    <!-- PARTE 1: SOLO NOMBRE + REGLAS -->
     <div id="welcome">
-      <p>¡Bienvenido a la misión secreta!</p>
-      <p style="color:#666;font-size:14px">Ingresa tu nombre para comenzar:</p>
       <input id="playerName" placeholder="Tu nombre como aparece en Teams"><br>
       <button class="primary" onclick="startGame()">START GAME 🎮</button>
       <br>
       <button class="delete-btn" onclick="borrarIntento()">🗑️ Borrar mi intento y jugar de nuevo</button>
-      <p style="font-size:13px; color:#666;">⏱️ 1 minuto. Solo 1 oportunidad.<br>Cada pista te quita 20 puntos.<br>Si llegas a la 5ta pista, debes adivinar obligatoriamente.<br>📅 Solo 8 de Diciembre - 10:00 AM a 11:59 PM</p>
+      <div class="rules-box">
+        <h3>📖 REGLAS DEL JUEGO</h3>
+        <p>🕵️‍♂️ <b>Objetivo:</b> Adivinar quiénes son los 3 Mystery Teammates.</p>
+        <p>🔤 <b>Ahorcado:</b> El nombre aparece con guiones. Toca las letras para adivinarlo.</p>
+        <p>💚 <b>Grinch en lugar del muñeco:</b> Por cada letra incorrecta la imagen del Grinch se va completando / revelando. Si el Grinch se completa (6 errores), pierdes esa ronda.</p>
+        <p>⏱️ <b>Tiempo:</b> Tienes 45 segundos por persona. Si se acaba el tiempo, pasas a la siguiente persona.</p>
+        <p>💡 <b>Pistas:</b> Empiezas con 1 pista. Puedes pedir más pistas, cada pista extra te quita 20 puntos.</p>
+        <p>✅ <b>Nombre completo:</b> Si ya sabes quién es, puedes escribir el nombre completo sin esperar a completar el ahorcado.</p>
+        <p>🏆 <b>Puntaje:</b> Cada persona vale 100 puntos. Si aciertas, sumas tus puntos. Si fallas o se acaba el tiempo, sumas 0 en esa ronda.</p>
+        <p>🔒 <b>Solo 1 oportunidad</b> por persona. No puedes volver a jugar.</p>
+        <p>📅 <b>Solo 8 de Diciembre</b> de 10:00 AM a 11:59 PM.</p>
+      </div>
       <p id="msg1" style="color:#C1272D; font-weight:700; text-align:center;"></p>
     </div>
-    <!-- ========== FIN PARTE 1 ========== -->
 
-    <!-- ========== PARTE 2: SOLO PARA ADIVINAR ========== -->
+    <!-- PARTE 2: AHORCADO + GRINCH -->
     <div id="game">
       <p>Agente: <strong id="player"></strong></p>
-      <div id="timerBox">⏱️ Tiempo: 01:00</div>
+      <div id="roundInfo">PERSONA 1 DE 3</div>
+      <div id="timerBox">⏱️ Tiempo: 00:45</div>
+
+      <!-- GRINCH EN LUGAR DEL MUÑECO -->
+      <div class="grinch-wrap">
+        <div style="font-size:13px;color:#666">💚 GRINCH • Se completa con cada error</div>
+        <div id="mystery-container"><img id="mysteryImg" src="grinch.jpg" alt="Grinch"></div>
+        <div class="grinch-bar" id="grinchBar"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div style="font-size:14px">❌ Errores: <b><span id="wrongCount">0</span> / 6</b> • Letras malas: <b><span id="wrongLetters">-</span></b></div>
+        <div style="font-size:12px;color:#666">Si el Grinch se completa, pierdes esta ronda.</div>
+      </div>
+
+      <div id="wordBox"></div>
       <div class="clues"><strong>🔎 MYSTERY CLUES</strong><div id="cluesList"></div></div>
-      <div id="mystery-container"><img id="mysteryImg" src="grinch.jpg" alt="Imagen"></div>
       <div id="newClueBox"><p id="newClueTitle">💡 ¡NUEVA PISTA DESBLOQUEADA!</p><p id="newClueText"></p></div>
-      <p>¿Ya sabes quién es?<br>Si necesitas más ayuda, pide otra pista:</p>
-      <button class="hint-btn" id="hintBtn" onclick="askForClue()">💡 NECESITO OTRA PISTA</button>
-      <button class="finish-btn" id="finishBtn" onclick="showGuessBox()">✅ ¡YA SÉ QUIÉN ES! TERMINAR MISIÓN</button>
+      <p style="font-size:14px;color:#666;margin:5px 0">Toca una letra para adivinar el ahorcado:</p>
+      <div id="keyboard"></div>
+      <button class="hint-btn" id="hintBtn" onclick="askForClue()">💡 NECESITO OTRA PISTA (-20 PUNTOS)</button>
+      <button class="finish-btn" id="finishBtn" onclick="showGuessBox()">✅ ¡YA SÉ QUIÉN ES! ADIVINAR NOMBRE COMPLETO</button>
+      <button class="next-btn" id="nextBtn" onclick="nextRound()" style="display:none">➡️ SIGUIENTE PERSONA</button>
       <div id="message">¡Buena suerte, agente!</div>
+      <div id="resultsBox"></div>
     </div>
-    <!-- ========== FIN PARTE 2 ========== -->
 
-    <!-- ========== SOLO ESTO AL FINALIZAR ========== -->
-    <div id="finalGuardado">
-      <div style="font-size:48px">✅</div>
-      <h2>¡Tu respuesta se guardó!</h2>
-      <p>Gracias por participar.</p>
-      <p>El resultado se revelará al final del concurso. 🎄</p>
+    <div id="ranking">
+      <h3><span class="live-dot"></span>🏆 RANKING EN VIVO - DÍA 8</h3>
+      <div id="ganadoresFull" style="text-align:center;color:#888;font-size:13px;padding:15px;">Cargando ranking...</div>
     </div>
-    <!-- ========== FIN MENSAJE FINAL ========== -->
-
     <div class="footer" id="footer">❤️ La Valeta Advent Calendar 2026<br><br><a href="https://johnpierreb-lgtm.github.io/lavaleta-advent-calendar1/">Back to Advent Calendar 🎄</a></div>
   </div>
 </div>
 
-<!-- ========== PARTE 3: POP PARA COLOCAR NOMBRE ========== -->
+<!-- PARTE 3: POP -->
 <div class="modal-overlay" id="guessModal">
   <div class="modal-box">
     <div class="modal-header">
       <div style="font-size:30px">🕵️‍♂️</div>
       <h2>¿QUIÉN ES EL MYSTERY TEAMMATE?</h2>
-      <p>Escribe el nombre del compañero misterioso</p>
+      <p>Escribe el nombre completo</p>
     </div>
     <div class="modal-body">
-      <p style="color:#666;font-size:14px">Esta es tu única oportunidad. Tu respuesta se guardará y el resultado se revelará al final del concurso.</p>
-      <input id="guessName" placeholder="Nombre del compañero misterioso..." style="max-width:100%">
-      <button class="confirm-btn" onclick="finishGame()">CONFIRMAR MI RESPUESTA ✅</button>
-      <p style="font-size:12px; color:#666; margin-top:10px">Gracias por participar 🎄</p>
+      <p style="color:#666;font-size:14px">Si aciertas, ganas los puntos de esta ronda. Si fallas, pasas a la siguiente persona.</p>
+      <input id="guessName" placeholder="Ej: Stefanie Sanchez" style="max-width:100%">
+      <button class="confirm-btn" onclick="finishRoundByName()">CONFIRMAR MI RESPUESTA ✅</button>
+      <p style="font-size:12px; color:#666; margin-top:10px">También puedes seguir adivinando con letras.</p>
     </div>
   </div>
 </div>
@@ -157,11 +194,7 @@ const MODO_TEST = false;
 const PARAMS = new URLSearchParams(location.search);
 const SIMULAR_CIERRE = PARAMS.get('ver') === 'cerrado';
 let jugando = false;
-if(PARAMS.get('reset') === '1'){
-  localStorage.removeItem('dia8_bloqueado');
-  localStorage.removeItem('dia8_terminado');
-  localStorage.removeItem('dia8_progreso');
-}
+if(PARAMS.get('reset') === '1'){ localStorage.removeItem('dia8_bloqueado'); localStorage.removeItem('dia8_terminado'); localStorage.removeItem('dia8_progreso'); }
 function horaPeru(){ return new Date(new Date().toLocaleString('en-US',{timeZone:'America/Lima'})); }
 function estadoConcurso(){
   if(SIMULAR_CIERRE) return 'CERRADO';
@@ -205,71 +238,105 @@ setInterval(actualizarCountdown, 1000);
 async function enviarASheet(payload){
   try{
     const url = SCRIPT_URL + '?action=save&concurso=dia8&nombre=' + encodeURIComponent(payload.nombre) + '&puntaje=' + encodeURIComponent(payload.puntaje) + '&guess=' + encodeURIComponent(payload.guess || "") + '&fecha=' + encodeURIComponent(payload.fecha) + '&t=' + Date.now();
-    const r = await fetch(url);
-    const d = await r.json();
-    return d;
+    const r = await fetch(url); const d = await r.json(); return d;
   }catch(e){ console.log("Error guardar:", e); }
 }
 async function borrarIntento(){
   const name = document.getElementById("playerName").value.trim();
   if(name.length < 3){ alert("Escribe tu nombre arriba primero, para saber qué intento borrar."); document.getElementById("playerName").focus(); return; }
-  if(!confirm("¿Seguro que quieres borrar tu intento de " + name + "?\n\nSe borrará de la hoja CONCURSO_DIA8 y podrás jugar de nuevo.")){ return; }
+  if(!confirm("¿Seguro que quieres borrar tu intento de " + name + "?")){ return; }
   try{
     const r = await fetch(SCRIPT_URL + '?action=delete&concurso=dia8&nombre=' + encodeURIComponent(name) + '&t=' + Date.now());
     const d = await r.json();
-    if(d.ok){
-      localStorage.removeItem('dia8_terminado');
-      localStorage.removeItem('dia8_bloqueado');
-      localStorage.removeItem('dia8_progreso');
-      alert("✅ Intento de " + name + " borrado. Ya puedes jugar de nuevo.");
-      document.getElementById("msg1").textContent = "Intento borrado. Ya puedes jugar de nuevo.";
-    } else {
-      localStorage.removeItem('dia8_terminado');
-      localStorage.removeItem('dia8_bloqueado');
-      localStorage.removeItem('dia8_progreso');
-      alert("No se encontró " + name + " en la hoja, pero igual te desbloqueé en este celular. Ya puedes jugar.");
-    }
+    localStorage.removeItem('dia8_terminado'); localStorage.removeItem('dia8_bloqueado'); localStorage.removeItem('dia8_progreso');
+    alert("✅ Intento de " + name + " borrado. Ya puedes jugar de nuevo.");
+    document.getElementById("msg1").textContent = "Intento borrado. Ya puedes jugar de nuevo.";
+    loadRanking();
   }catch(e){
-    localStorage.removeItem('dia8_terminado');
-    localStorage.removeItem('dia8_bloqueado');
-    localStorage.removeItem('dia8_progreso');
-    alert("No se pudo conectar al Sheet, pero te desbloqueé en este celular. Intenta de nuevo.");
+    localStorage.removeItem('dia8_terminado'); localStorage.removeItem('dia8_bloqueado'); localStorage.removeItem('dia8_progreso');
+    alert("Te desbloqueé en este celular. Intenta de nuevo.");
   }
 }
-const CLUES = [
-  "🛼 Pista 1: Le gusta patinar",
-  "🦇 Pista 2: Comer murciélago",
-  "🏊 Pista 3: Nada en el río",
-  "🐳 Pista 4: Juega con ballenas",
-  "🐱 Pista 5: Habla con gatos",
+const PERSONAS = [
+  { nombre: "STEFANIE SANCHEZ", corto: "Stefanie Sanchez", clues: ["Cuando pruebo una comida nueva tengo que rankearla del 0 al 10","Soy capaz de repetir una canción muchas veces sin aburrirme","Puedo tardar muchísimo en responder qué quiero comer","Me pueden hacer spoiler de una película o serie pero cuando veo la película no recuerdo el spoiler"] },
+  { nombre: "BRENDA URREA", corto: "Brenda Urrea", clues: ["No me gusta el queso","Si voy a Starbucks, solo pido una bebida muy específica","Mis flores favoritas son las margaritas","No me gusta correr","Me encanta nadar"] },
+  { nombre: "DIEGO RAMOS", corto: "Diego Ramos", clues: ["Soy alérgico al polvo","Durante la adolescencia y hasta ahora soy emo de clóset jajaja","No sé dar buenos pases jugando fútbol pero me puedo convertir en Pepe en la defensa","Me envenenó un pastelillo en la playa","He tenido una pierna paralizada por envenenamiento"] }
 ];
-const CORRECT_NAME = "ALONSO";
+const WIN_IMAGE = "gano.jpg";
 const GRINCH_IMAGE = "grinch.jpg";
-let finished = false, hintsUsed = 0, timeLeft = 60, timerInterval = null;
-let revealedClues = 1;
-let currentPlayer = "";
-let yaGuardado = false;
+const LOSE_IMAGES = ["pista1.jpg", "pista2.jpg", "pista3.jpg", "pista4.jpg"];
+let currentPlayer = "", yaGuardado = false;
+let roundIndex = 0, revealedClues = 1, hintsUsed = 0, timeLeft = 45, timerInterval = null;
+let guessedLetters = new Set(), wrongLetters = [], roundFinished = false, totalScore = 0;
+let resultados = [];
 function normalizeName(n){ return n.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," "); }
+function currentPersona(){ return PERSONAS[roundIndex]; }
+function getRoundScore(){ let s = 100 - (hintsUsed*20); return s<0?0:s; }
+function renderWord(){
+  const p = currentPersona();
+  let html = "";
+  for(let ch of p.nombre){
+    if(ch === " "){ html += "&nbsp;&nbsp;"; }
+    else if(guessedLetters.has(ch)){ html += ch + " "; }
+    else { html += "_ "; }
+  }
+  document.getElementById("wordBox").innerHTML = html + `<small>AHORCADO • ${p.nombre.replace(/ /g,"").length} letras • Nombre + Apellido</small>`;
+}
 function renderClues(){
-  const list = document.getElementById("cluesList");
-  list.innerHTML = CLUES.map((c,i)=> i < revealedClues ? `<p>${c}</p>` : `<p class="locked">🔒 Pista ${i+1}: Bloqueada - Pide otra pista para verla</p>`).join("");
+  const p = currentPersona();
+  document.getElementById("cluesList").innerHTML = p.clues.map((c,i)=> i < revealedClues ? `<p>💡 ${c}</p>` : `<p class="locked">🔒 Pista ${i+1}: Bloqueada</p>`).join("");
 }
-function getScore(){ let s = 100 - (hintsUsed*20); return s<0?0:s; }
-// AL FINALIZAR SOLO SE MUESTRA QUE SE GUARDÓ LA RESPUESTA
-function mostrarFinalGuardado(){
-  document.getElementById("game").style.display = "none";
-  document.getElementById("guessModal").classList.remove("show");
-  document.getElementById("finalGuardado").style.display = "block";
-  document.getElementById("footer").style.display = "block";
+function renderKeyboard(){
+  const letters = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("");
+  document.getElementById("keyboard").innerHTML = letters.map(l=>`<button class="letter-btn" id="let-${l}" onclick="guessLetter('${l}')" ${roundFinished?'disabled':''}>${l}</button>`).join("");
+  guessedLetters.forEach(l=>{
+    const b = document.getElementById("let-"+l);
+    if(b){ b.disabled = true; b.classList.add(currentPersona().nombre.includes(l) ? "correct" : "wrong"); }
+  });
 }
+// GRINCH EN LUGAR DEL MUÑECO: se va completando con cada error
+function renderGrinch(){
+  const img = document.getElementById("mysteryImg");
+  // 0 errores = muy borroso / oscuro, 6 errores = nítido completo
+  const blur = Math.max(0, 12 - (wrongLetters.length * 2));
+  const brightness = 0.35 + (wrongLetters.length * 0.11);
+  const scale = 1.6 - (wrongLetters.length * 0.1);
+  img.style.filter = `blur(${blur}px) brightness(${brightness})`;
+  img.style.transform = `scale(${scale})`;
+  document.getElementById("wrongCount").textContent = wrongLetters.length;
+  document.getElementById("wrongLetters").textContent = wrongLetters.length ? wrongLetters.join(", ") : "-";
+  const bars = document.querySelectorAll("#grinchBar span");
+  bars.forEach((b,i)=>{ b.classList.toggle("on", i < wrongLetters.length); });
+}
+function updateRoundUI(){
+  document.getElementById("roundInfo").textContent = `PERSONA ${roundIndex+1} DE 3 • Puntaje total: ${totalScore}`;
+  document.getElementById("mysteryImg").src = GRINCH_IMAGE;
+  document.getElementById("hintBtn").disabled = false;
+  document.getElementById("hintBtn").textContent = "💡 NECESITO OTRA PISTA (-20 PUNTOS)";
+  document.getElementById("finishBtn").disabled = false;
+  document.getElementById("finishBtn").textContent = "✅ ¡YA SÉ QUIÉN ES! ADIVINAR NOMBRE COMPLETO";
+  document.getElementById("nextBtn").style.display = "none";
+  document.getElementById("newClueBox").style.display = "none";
+  document.getElementById("resultsBox").style.display = "none";
+  document.getElementById("message").textContent = "¡Adivina con letras o con el nombre completo!";
+  renderWord(); renderClues(); renderKeyboard(); renderGrinch();
+}
+function startTimer(){
+  clearInterval(timerInterval);
+  updateTimerDisplay();
+  timerInterval = setInterval(()=>{
+    timeLeft--; updateTimerDisplay();
+    if(timeLeft<=10) document.getElementById("timerBox").classList.add("warning");
+    else document.getElementById("timerBox").classList.remove("warning");
+    if(timeLeft<=0){ clearInterval(timerInterval); timeUp(); }
+  },1000);
+}
+function updateTimerDisplay(){ document.getElementById("timerBox").textContent = `⏱️ Tiempo: 00:${String(Math.max(0,timeLeft)).padStart(2,'0')}`; }
 async function startGame(){
   if(estadoConcurso()!=='ABIERTO'){ alert('Solo se puede jugar el 8 de Diciembre de 10:00 AM a 11:59 PM'); return; }
   const name = document.getElementById("playerName").value.trim();
   if(name.length<3){ document.getElementById("msg1").textContent='Escribe tu nombre completo'; return; }
-  if(localStorage.getItem('dia8_terminado')){
-    document.getElementById("msg1").textContent='❌ Ya terminaste el juego. Solo 1 vez.';
-    return;
-  }
+  if(localStorage.getItem('dia8_terminado')){ document.getElementById("msg1").textContent='❌ Ya terminaste el juego. Solo 1 vez.'; return; }
   document.getElementById("msg1").textContent='Verificando...';
   try{
     const r = await fetch(SCRIPT_URL + '?concurso=dia8&check='+encodeURIComponent(name)+'&t='+Date.now());
@@ -277,83 +344,154 @@ async function startGame(){
     if(d.existe){ document.getElementById("msg1").textContent='❌ Este nombre ya participó. Solo 1 vez.'; return; }
     if(d.no_abre || d.cerrado){ document.getElementById("msg1").textContent='⏰ Fuera de horario: Solo 8 Dic 10 AM a 11:59 PM.'; return; }
   }catch(e){ console.log('Verificación falló, se deja jugar igual'); }
-  currentPlayer = name;
-  jugando = true;
+  currentPlayer = name; jugando = true;
   document.getElementById("player").textContent = name;
   document.getElementById("welcome").style.display = "none";
   document.getElementById("footer").style.display = "none";
-  document.getElementById("finalGuardado").style.display = "none";
   document.getElementById("game").style.display = "block";
-  document.getElementById("mysteryImg").src = GRINCH_IMAGE;
-  renderClues(); updateZoomOut(); startTimer();
+  roundIndex = 0; totalScore = 0; resultados = [];
+  startRound();
   localStorage.setItem('dia8_bloqueado', name);
   fetch(SCRIPT_URL + '?action=save&tipoConcurso=DIA8_INICIO&concurso=dia8&nombre=' + encodeURIComponent(name) + '&puntaje=0&t=' + Date.now()).catch(()=>{});
 }
-function startTimer(){
-  updateTimerDisplay();
-  timerInterval = setInterval(()=>{ timeLeft--; updateTimerDisplay(); if(timeLeft<=10) document.getElementById("timerBox").classList.add("warning"); if(timeLeft<=0){ clearInterval(timerInterval); timeUp(); } },1000);
+function startRound(){
+  revealedClues = 1; hintsUsed = 0; timeLeft = 45; guessedLetters = new Set(); wrongLetters = []; roundFinished = false;
+  updateRoundUI(); startTimer();
 }
-function updateTimerDisplay(){
-  const m = Math.floor(timeLeft/60), s = timeLeft%60;
-  document.getElementById("timerBox").textContent = `⏱️ Tiempo: ${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+function guessLetter(letra){
+  if(roundFinished) return;
+  if(guessedLetters.has(letra)) return;
+  guessedLetters.add(letra);
+  const p = currentPersona();
+  const btn = document.getElementById("let-"+letra);
+  if(btn){ btn.disabled = true; btn.classList.add(p.nombre.includes(letra) ? "correct" : "wrong"); }
+  if(!p.nombre.includes(letra)){
+    wrongLetters.push(letra);
+    renderGrinch();
+    if(wrongLetters.length >= 6){
+      loseRound("💚 ¡EL GRINCH SE COMPLETÓ! Perdiste esta ronda.");
+      return;
+    }
+    document.getElementById("message").textContent = `❌ La letra ${letra} no está. El Grinch se revela un poco más. Te quedan ${6 - wrongLetters.length} errores.`;
+    return;
+  }
+  renderWord();
+  const todas = p.nombre.replace(/ /g,"").split("").every(l=>guessedLetters.has(l));
+  if(todas){ winRound("¡Completaste el ahorcado!"); }
+  else { document.getElementById("message").textContent = `¡Bien! La letra ${letra} sí está.`; }
 }
-function updateZoomOut(){
-  const img = document.getElementById("mysteryImg");
-  const zoomLevels = [3.0, 2.5, 2.0, 1.5, 1.0];
-  img.style.transform = `scale(${zoomLevels[revealedClues-1]})`;
-  img.style.filter = `blur(${Math.max(0, 8 - (revealedClues*1.5))}px) brightness(${0.5 + (revealedClues*0.1)})`;
-}
-function loseGame(message, guessText){
-  if (finished) return;
-  finished = true; clearInterval(timerInterval);
-  // No se muestra imagen de ganó/perdió, ni puntos, ni respuesta
-  endGameSave(0, guessText || "Sin respuesta");
-  mostrarFinalGuardado();
-}
-function timeUp(){ loseGame("⏰ ¡TIEMPO AGOTADO!", "Tiempo agotado"); }
 function askForClue(){
-  if (finished) return;
-  if (revealedClues >= CLUES.length) { showGuessBox(); return; }
+  if(roundFinished) return;
+  const p = currentPersona();
+  if(revealedClues >= p.clues.length){ alert("¡Ya viste todas las pistas!"); return; }
   hintsUsed++; revealedClues++; renderClues();
   document.getElementById("newClueBox").style.display = "block";
-  document.getElementById("newClueText").textContent = CLUES[revealedClues-1];
-  updateZoomOut();
-  if (revealedClues >= CLUES.length) {
+  document.getElementById("newClueText").textContent = p.clues[revealedClues-1];
+  if(revealedClues >= p.clues.length){
     document.getElementById("hintBtn").disabled = true;
-    document.getElementById("hintBtn").textContent = "✅ YA VISTE LAS 5 PISTAS - ¡AHORA ADIVINA!";
-    document.getElementById("message").innerHTML = `💡 ¡Última pista! Ya no hay más pistas.<br>Debes escribir el nombre AHORA.`;
-    setTimeout(()=>{ showGuessBox(); }, 600);
-  } else {
-    document.getElementById("message").innerHTML = `💡 Nueva pista desbloqueada + la imagen hizo zoom out.`;
+    document.getElementById("hintBtn").textContent = "✅ YA VISTE TODAS LAS PISTAS";
   }
+  document.getElementById("message").textContent = `💡 Nueva pista desbloqueada. Puntaje de esta ronda: ${getRoundScore()} pts`;
 }
 function showGuessBox(){
-  if (finished) return;
+  if(roundFinished) return;
   document.getElementById("guessModal").classList.add("show");
-  document.getElementById("finishBtn").disabled = true;
-  document.getElementById("finishBtn").textContent = "✍️ ESCRIBE TU RESPUESTA EN LA VENTANA 👆";
   setTimeout(()=>{ document.getElementById("guessName").focus(); }, 100);
-  document.getElementById("message").textContent = revealedClues >= CLUES.length ? "¡Última oportunidad! Escribe el nombre en la ventana." : "Escribe el nombre que crees que es en la ventana.";
 }
-document.getElementById("guessName").addEventListener("keydown", (e)=>{ if(e.key==="Enter"){ e.preventDefault(); finishGame(); } });
-function finishGame(){
-  if (finished) return;
+document.getElementById("guessName").addEventListener("keydown", (e)=>{ if(e.key==="Enter"){ e.preventDefault(); finishRoundByName(); } });
+function finishRoundByName(){
+  if(roundFinished) return;
   const guess = document.getElementById("guessName").value.trim();
-  if (!guess) { alert("¡Escribe el nombre que crees que es antes de confirmar!"); return; }
-  finished = true; clearInterval(timerInterval);
-  const isCorrect = normalizeName(guess) === normalizeName(CORRECT_NAME);
-  let score = isCorrect ? getScore() : 0;
-  // Se guarda en secreto en el Sheet, pero en pantalla SOLO se muestra que se guardó
-  endGameSave(score, guess);
-  mostrarFinalGuardado();
-}
-async function endGameSave(score, guess){
-  localStorage.setItem('dia8_terminado', currentPlayer);
-  if(!yaGuardado){
-    yaGuardado = true;
-    await enviarASheet({nombre:currentPlayer, puntaje:score, guess:guess, fecha:new Date().toLocaleString('es-PE',{timeZone:'America/Lima'})});
+  if(!guess){ alert("Escribe el nombre completo."); return; }
+  document.getElementById("guessModal").classList.remove("show");
+  document.getElementById("guessName").value = "";
+  if(normalizeName(guess) === normalizeName(currentPersona().nombre)){
+    winRound("¡Acertaste el nombre completo!");
+  } else {
+    loseRound(`❌ No acertaste. Dijiste: ${guess}`);
   }
 }
+function winRound(msg){
+  roundFinished = true; clearInterval(timerInterval);
+  const score = getRoundScore();
+  totalScore += score;
+  resultados.push({ persona: currentPersona().corto, acertaste: true, puntos: score });
+  const img = document.getElementById("mysteryImg");
+  img.src = WIN_IMAGE; img.style.filter = "none"; img.style.transform = "scale(1)";
+  document.getElementById("message").innerHTML = `✅ ¡ACERTASTE! ${msg}<br>Era: <strong>${currentPersona().corto}</strong> • +${score} pts • Total: ${totalScore} pts`;
+  document.getElementById("hintBtn").disabled = true;
+  document.getElementById("finishBtn").disabled = true;
+  document.getElementById("keyboard").querySelectorAll("button").forEach(b=>b.disabled=true);
+  showResults();
+  document.getElementById("nextBtn").style.display = "block";
+  document.getElementById("nextBtn").textContent = roundIndex < 2 ? "➡️ SIGUIENTE PERSONA" : "🏁 VER RESULTADO FINAL";
+}
+function loseRound(msg){
+  roundFinished = true; clearInterval(timerInterval);
+  resultados.push({ persona: currentPersona().corto, acertaste: false, puntos: 0 });
+  const randomImg = LOSE_IMAGES[Math.floor(Math.random()*LOSE_IMAGES.length)];
+  const img = document.getElementById("mysteryImg");
+  img.src = randomImg; img.style.filter = "none"; img.style.transform = "scale(1)";
+  document.getElementById("message").innerHTML = `${msg}<br>Era: <strong>${currentPersona().corto}</strong> • +0 pts • Total: ${totalScore} pts`;
+  document.getElementById("hintBtn").disabled = true;
+  document.getElementById("finishBtn").disabled = true;
+  document.getElementById("keyboard").querySelectorAll("button").forEach(b=>b.disabled=true);
+  showResults();
+  document.getElementById("nextBtn").style.display = "block";
+  document.getElementById("nextBtn").textContent = roundIndex < 2 ? "➡️ SIGUIENTE PERSONA" : "🏁 VER RESULTADO FINAL";
+}
+function timeUp(){ if(!roundFinished) loseRound("⏰ ¡TIEMPO AGOTADO! No acertaste esta persona."); }
+function showResults(){
+  const box = document.getElementById("resultsBox");
+  box.style.display = "block";
+  box.innerHTML = `<strong>📋 TUS RESULTADOS HASTA AHORA:</strong><br>` + resultados.map(r=>`${r.acertaste ? "✅ Acertaste" : "❌ No acertaste"} - ${r.persona} - ${r.puntos} pts`).join("<br>");
+}
+async function nextRound(){
+  if(roundIndex < 2){ roundIndex++; startRound(); }
+  else { await finishAll(); }
+}
+async function finishAll(){
+  clearInterval(timerInterval);
+  localStorage.setItem('dia8_terminado', currentPlayer);
+  const resumen = resultados.map(r=>`${r.acertaste?"✅":"❌"} ${r.persona} ${r.puntos}pts`).join(" | ");
+  if(!yaGuardado){
+    yaGuardado = true;
+    await enviarASheet({nombre:currentPlayer, puntaje:totalScore, guess:resumen, fecha:new Date().toLocaleString('es-PE',{timeZone:'America/Lima'})});
+  }
+  document.getElementById("game").innerHTML = `
+    <div style="font-size:48px">🏁</div>
+    <h2 style="color:#0F1E3D">¡TERMINASTE LAS 3 PERSONAS!</h2>
+    <p style="font-size:20px;font-weight:800">⭐ PUNTAJE TOTAL: ${totalScore} PTS</p>
+    <div style="background:#F2F6FC;border-radius:12px;padding:12px;text-align:left">${resultados.map(r=>`${r.acertaste?"✅ Acertaste":"❌ No acertaste"} - ${r.persona} - ${r.puntos} pts`).join("<br>")}</div>
+    <p>Gracias por participar 🎄<br>Tu puntaje quedó en el ranking en vivo abajo.</p>
+  `;
+  document.getElementById("footer").style.display = "block";
+  loadRanking();
+}
+async function loadRanking(){
+  try{
+    const r=await fetch(SCRIPT_URL+'?concurso=dia8&t='+Date.now());
+    let data=await r.json(); if(data.data) data=data.data;
+    if(!Array.isArray(data)) return;
+    const todos = data.filter(x=>x.nombre||x.Nombre).sort((a,b)=>(b.puntaje ?? b.Puntaje ?? 0)-(a.puntaje ?? a.Puntaje ?? 0));
+    const medallas=['🥇','🥈','🥉'];
+    let html = '';
+    if(todos.length===0){
+      html = '<div style="text-align:center;color:#888;font-size:13px;padding:15px">Aún no hay participantes. ¡Sé la primera persona en el ranking! 🎄</div>';
+    } else {
+      html = todos.map((x,i)=>{
+        const cls = i===0?'top1':i===1?'top2':i===2?'top3':'';
+        const medalla = i<3 ? medallas[i] : `${i+1}.`;
+        const estado = (x.estado||x.Estado)==='JUGANDO' ? ' • jugando...' : '';
+        const guess = x.guess || x.Guess || "";
+        return `<div class="leader ${cls}"><span><span>${medalla}</span> ${x.nombre||x.Nombre}${estado}<br><small style="color:#666;font-size:11px">${guess}</small></span><b>${x.puntaje ?? x.Puntaje ?? 0} pts</b></div>`;
+      }).join('') + `<p style="text-align:center;color:#888;font-size:12px;margin-top:10px">Total participantes: ${todos.length} • Se actualiza solo</p>`;
+    }
+    document.getElementById('ganadoresFull').innerHTML = html;
+  }catch(e){}
+}
+loadRanking();
+setInterval(()=>loadRanking(), 10000);
 </script>
 </body>
 </html>
