@@ -112,7 +112,7 @@ button:hover:not(:disabled) { transform: scale(1.03); }
         <p>⏱️ <b>Tiempo:</b> Tienes 45 segundos por persona. Si se acaba el tiempo, pasas a la siguiente persona.</p>
         <p>💡 <b>Pistas:</b> Empiezas con 1 pista. Puedes pedir más pistas, cada pista extra te quita 20 puntos.</p>
         <p>✅ <b>Nombre completo:</b> Si ya sabes quién es, puedes escribir el nombre completo sin esperar a completar el ahorcado.</p>
-        <p>🏆 <b>Puntaje:</b> Cada persona vale 100 puntos. Si aciertas, sumas tus puntos. Si fallas o se acaba el tiempo, sumas 0 en esa ronda. Tu puntaje se guarda automáticamente.</p>
+        <p>🏆 <b>Puntaje:</b> Cada persona vale 100 puntos. Si aciertas, sumas tus puntos. Si fallas o se acaba el tiempo, sumas 0 en esa ronda.</p>
         <p>🔒 <b>Solo 1 oportunidad</b> por persona. No puedes volver a jugar.</p>
         <p>📅 <b>Solo 8 de Diciembre</b> de 10:00 AM a 11:59 PM.</p>
       </div>
@@ -434,13 +434,13 @@ function winRound(msg, escrito){
   resultados.push({ personaNum: roundIndex+1, acertaste: true, puntos: score, real: currentPersona().nombre, escrito: escrito || "Ahorcado" });
   const img = document.getElementById("mysteryImg");
   img.src = WIN_IMAGE; img.style.filter = "none"; img.style.transform = "scale(1)";
-  document.getElementById("message").innerHTML = `✅ ¡ACERTASTE! ${msg}<br>Persona ${roundIndex+1} • +${score} pts • Total: ${totalScore} pts • Guardado automáticamente ✅`;
+  document.getElementById("message").innerHTML = `✅ ¡ACERTASTE! ${msg}<br>Persona ${roundIndex+1} • +${score} pts • Total: ${totalScore} pts`;
   document.getElementById("hintBtn").disabled = true;
   document.getElementById("finishBtn").disabled = true;
   document.getElementById("keyboard").querySelectorAll("button").forEach(b=>b.disabled=true);
   document.getElementById("nextBtn").style.display = "block";
   document.getElementById("nextBtn").textContent = roundIndex < 2 ? "➡️ SIGUIENTE PERSONA" : "🏁 VER RESULTADO FINAL";
-  guardarAutomatico("Fin de ronda - guardado automático");
+  guardarAutomatico("Fin de ronda");
 }
 function loseRound(msg, escrito){
   roundFinished = true; clearInterval(timerInterval);
@@ -449,13 +449,13 @@ function loseRound(msg, escrito){
   const randomImg = LOSE_IMAGES[Math.floor(Math.random()*LOSE_IMAGES.length)];
   const img = document.getElementById("mysteryImg");
   img.src = randomImg; img.style.filter = "none"; img.style.transform = "scale(1)";
-  document.getElementById("message").innerHTML = `${msg}<br>Persona ${roundIndex+1} • +0 pts • Total: ${totalScore} pts • Guardado automáticamente ✅`;
+  document.getElementById("message").innerHTML = `${msg}<br>Persona ${roundIndex+1} • +0 pts • Total: ${totalScore} pts`;
   document.getElementById("hintBtn").disabled = true;
   document.getElementById("finishBtn").disabled = true;
   document.getElementById("keyboard").querySelectorAll("button").forEach(b=>b.disabled=true);
   document.getElementById("nextBtn").style.display = "block";
   document.getElementById("nextBtn").textContent = roundIndex < 2 ? "➡️ SIGUIENTE PERSONA" : "🏁 VER RESULTADO FINAL";
-  guardarAutomatico("Fin de ronda - guardado automático");
+  guardarAutomatico("Fin de ronda");
 }
 function timeUp(){ if(!roundFinished) loseRound("⏰ ¡TIEMPO AGOTADO! No acertaste esta persona.", "Tiempo agotado"); }
 async function nextRound(){
@@ -469,14 +469,14 @@ async function finishAll(){
   const resumenParaTi = resultados.map(r=>`${r.acertaste?"✅":"❌"} Persona ${r.personaNum} (Real: ${r.real} | Escribió: ${r.escrito}) - ${r.puntos}pts`).join(" | ");
   if(!yaGuardado){
     yaGuardado = true;
-    await enviarASheet({nombre:currentPlayer, puntaje:totalScore, guess:resumenParaTi + " | FINAL - guardado automático", fecha:new Date().toLocaleString('es-PE',{timeZone:'America/Lima'})});
+    await enviarASheet({nombre:currentPlayer, puntaje:totalScore, guess:resumenParaTi + " | FINAL", fecha:new Date().toLocaleString('es-PE',{timeZone:'America/Lima'})});
   }
   document.getElementById("game").innerHTML = `
     <div style="font-size:48px">🏁</div>
     <h2 style="color:#0F1E3D">¡TERMINASTE LAS 3 PERSONAS!</h2>
     <p style="font-size:20px;font-weight:800">⭐ PUNTAJE TOTAL: ${totalScore} PTS</p>
     <div style="background:#F2F6FC;border-radius:12px;padding:12px;text-align:left">${resultados.map(r=>`${r.acertaste?"✅ Acertaste":"❌ No acertaste"} - Persona ${r.personaNum} - ${r.puntos} pts`).join("<br>")}</div>
-    <p>✅ Tu puntaje se guardó automáticamente.<br>Gracias por participar 🎄<br>Tu puntaje quedó en el ranking en vivo abajo.</p>
+    <p>Gracias por participar 🎄<br>Tu puntaje quedó en el ranking en vivo abajo.</p>
   `;
   document.getElementById("footer").style.display = "block";
   loadRanking();
